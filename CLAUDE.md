@@ -66,6 +66,11 @@ A typecheck failure pointing into `.next/types/` is this, not your change.
   `/tmp/conviction-cache` on Vercel; `off` for memory-only.
 - `AI_DAILY_CALL_LIMIT` — server-side ceiling on model calls, defaults to 25. Read
   in code but **not listed in `.env.example`**; add it there if you touch that file.
+- `DESIGN_LAB` — unset, the ten concept pages under `/design-lab` return 404. Set
+  to `on` to serve them. The gate is `app/design-lab/layout.tsx`, read at build
+  time, so flipping it on Vercel needs a redeploy. A `.vercelignore` cannot do
+  this job: it excludes files from a CLI *upload*, and this project deploys from
+  the GitHub integration, which clones the repo and never reads that file.
 
 `ALPHAVANTAGE_KEY` appears in `.env.example` but nothing reads it yet — it is a
 placeholder for the consensus-target work, not a live setting.
