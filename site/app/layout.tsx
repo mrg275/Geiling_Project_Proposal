@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Mono, DM_Sans } from "next/font/google";
+import { DM_Mono, EB_Garamond } from "next/font/google";
 import Link from "next/link";
 import Nav from "@/components/Nav";
 import SectionGate from "@/components/SectionGate";
@@ -7,10 +7,14 @@ import TopBar from "@/components/TopBar";
 import { book } from "@/lib/data";
 import "./globals.css";
 
-const sans = DM_Sans({
+/* Specimen is set in a letterpress serif. EB Garamond carries everything a
+   person reads — prose, headings, filing titles and the figures themselves.
+   Mono is reserved for accession numbers; see docs/design-direction.md. */
+const serif = EB_Garamond({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
-  variable: "--font-dm-sans",
+  style: ["normal", "italic"],
+  variable: "--font-eb-garamond",
   display: "swap",
 });
 
@@ -37,14 +41,18 @@ export const viewport: Viewport = {
 };
 
 /** Runs before first paint so the page never flashes the wrong theme.
- *  Dark unless the viewer has chosen light here before. */
+ *
+ *  Paper unless the viewer has chosen night here before — the inverse of the
+ *  terminal system this replaces. Specimen's character is printed stock, so
+ *  the sheet is what opens; night is a real second palette, not an inversion,
+ *  and it is one word here to flip which one is the default. */
 const themeInit = `try{var t=localStorage.getItem("conviction-theme");
-document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark")}
-catch(e){document.documentElement.setAttribute("data-theme","dark")}`;
+document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light")}
+catch(e){document.documentElement.setAttribute("data-theme","light")}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="dark" className={`${sans.variable} ${mono.variable}`}>
+    <html lang="en" data-theme="light" className={`${serif.variable} ${mono.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
       </head>
@@ -65,10 +73,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div id="main">
               <SectionGate>{children}</SectionGate>
             </div>
-            <p className="foot">
-              Sample data unless a line on the page says otherwise — the securities pages name
-              their source under every figure. Chase connected, as of {book.asOf}. Article and
-              research links point at publication home pages, not at the invented stories.
+            {/* The conventions note: the grammar stated once, at the foot of
+                the sheet, the way a collection states it on its labels. */}
+            <p className="foot conventions">
+              <b>Conventions.</b> <b>Det.</b> names the source that fixes a figure.{" "}
+              <b>Det. uncertain</b> means the figure is invented for this build; it is hatched,
+              tagged <i>sample</i>, and says so in words — never colour alone. A dagger (†) marks
+              a whole section as not yet determined. No brokerage is connected, so every figure
+              about the book itself, including the sample dated {book.asOf}, is invented. Article
+              and research links point at publication home pages, not at the invented stories.
             </p>
           </div>
         </div>
