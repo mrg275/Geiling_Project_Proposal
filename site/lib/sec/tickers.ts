@@ -17,6 +17,25 @@
  */
 import { DAY, cached } from "@/lib/cache";
 import { padCik, secJson } from "./client";
+import exchangeSnapshot from "./data/company_tickers_exchange.json";
+import fundSnapshot from "./data/company_tickers_mf.json";
+
+/** How long the live EDGAR fetch gets before the bundled snapshot answers
+ *  instead. A cold start, a throttle or an outage must not take search down. */
+const LIVE_TIMEOUT_MS = 4000;
+
+async function liveOrSnapshot<T>(url: string, snapshot: T): Promise<T> {
+  try {
+    return await Promise.race([
+      secJson<T>(url),
+      new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error("EDGAR index fetch timed out")), LIVE_TIMEOUT_MS),
+      ),
+    ]);
+  } catch {
+    return snapshot;
+  }
+}
 
 const TICKERS_URL = "https://www.sec.gov/files/company_tickers_exchange.json";
 /** Funds and ETFs live in their own index, keyed by series and class rather
@@ -46,7 +65,7 @@ export const isFund = (r: Registrant | null) => r?.exchange === "Fund";
 
 export async function registrants(): Promise<Registrant[]> {
   return cached("sec:tickers:v4", DAY, async () => {
-    const raw = await secJson<RawFile>(TICKERS_URL);
+    const raw = await liveOrSnapshot<RawFile>(TICKERS_URL, exchangeSnapshot as RawFile);
     const col = {
       cik: raw.fields.indexOf("cik"),
       name: raw.fields.indexOf("name"),
@@ -73,7 +92,7 @@ export async function registrants(): Promise<Registrant[]> {
  */
 export async function fundTickers(): Promise<Registrant[]> {
   return cached("sec:funds:v1", DAY, async () => {
-    const raw = await secJson<RawFile>(FUNDS_URL);
+    const raw = await liveOrSnapshot<RawFile>(FUNDS_URL, fundSnapshot as RawFile);
     const col = { cik: raw.fields.indexOf("cik"), symbol: raw.fields.indexOf("symbol") };
     const seen = new Set<string>();
     const out: Registrant[] = [];
