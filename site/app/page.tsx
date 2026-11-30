@@ -1,53 +1,42 @@
-import Flagged from "@/components/portfolio/Flagged";
-import HoldingsTable from "@/components/portfolio/HoldingsTable";
-import PerformanceChart from "@/components/PerformanceChart";
-import TodaysRead from "@/components/portfolio/TodaysRead";
-import { book } from "@/lib/data";
-import { direction, dollars, pct, usd0 } from "@/lib/format";
-import { bookTotals } from "@/lib/portfolio";
+import Link from "next/link";
+import SecuritySearch from "@/components/securities/SecuritySearch";
+import { positionsByValue } from "@/lib/portfolio";
 
-// Next's `%s · Conviction` template does not apply to the segment that
-// declares it, so the root page spells its own title out.
-export const metadata = { title: "Portfolio · Conviction" };
+export const metadata = { title: "Securities · Conviction" };
 
-export default function PortfolioPage() {
-  const totals = bookTotals();
+export default function SecuritiesPage() {
+  const held = positionsByValue().slice(0, 6);
 
   return (
-    <>
-      <div className="tiles" style={{ marginBottom: 16 }}>
-        <div className="tile">
-          <div className="k">Book value</div>
-          <div className="v">{usd0(book.total)}</div>
-          <div className="d fine">Chase, 15 minutes delayed</div>
+    <div className="md">
+      <SecuritySearch />
+      <section className="pane">
+        <header>
+          <h2>Any publicly traded security</h2>
+          <span className="hint">one page per name</span>
+        </header>
+        <div className="pad">
+          <p className="sub">
+            Search 39,000 tickers — every EDGAR registrant and every US-registered fund — and get
+            one page per name: the price and its chart over seven ranges, the 52-week range, a
+            market cap computed from shares outstanding, how the company earns, and the latest
+            10-K, 10-Q and earnings release with their takeaways a button away.
+          </p>
+          <p className="fine" style={{ marginTop: 12 }}>
+            Try <Link href="/securities/AAPL">AAPL</Link> for a name this project knows nothing
+            about in advance, or <Link href="/securities/NVDA">NVDA</Link>, which carries the full
+            sample research page. Valuation ratios, comps, targets and debates are still sample
+            content and only cover NVDA.
+          </p>
+          <nav className="filters" style={{ marginTop: 16 }} aria-label="Your positions">
+            {held.map((p) => (
+              <Link key={p.ticker} href={`/securities/${p.ticker}`}>
+                {p.ticker}
+              </Link>
+            ))}
+          </nav>
         </div>
-        <div className="tile">
-          <div className="k">Today</div>
-          <div className={`v ${direction(totals.day)}`}>{dollars(totals.day)}</div>
-          <div className={`d ${direction(totals.day)}`}>{pct(totals.dayPct)}</div>
-        </div>
-        <div className="tile">
-          <div className="k">All time</div>
-          <div className={`v ${direction(totals.gain)}`}>{dollars(totals.gain)}</div>
-          <div className={`d ${direction(totals.gain)}`}>{pct(book.totalPct)}</div>
-        </div>
-        <div className="tile">
-          <div className="k">Cash</div>
-          <div className="v">{usd0(book.cash)}</div>
-          <div className="d fine">{((book.cash / book.total) * 100).toFixed(1)}% of book</div>
-        </div>
-      </div>
-
-      <div className="grid c2">
-        <div className="grid">
-          <PerformanceChart title="Performance" />
-          <HoldingsTable />
-        </div>
-        <div className="grid">
-          <TodaysRead />
-          <Flagged />
-        </div>
-      </div>
-    </>
+      </section>
+    </div>
   );
 }

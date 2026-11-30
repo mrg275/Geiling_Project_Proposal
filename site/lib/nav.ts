@@ -18,14 +18,14 @@ export interface NavItem {
 
 export const NAV: NavItem[] = [
   {
-    href: "/securities",
+    href: "/",
     label: "Securities",
     key: "1",
     ready: true,
     icon: "M7 2a5 5 0 1 1-3.5 8.5l-2 2L.4 11.4l2-2A5 5 0 0 1 7 2zm0 1.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z",
   },
   {
-    href: "/",
+    href: "/portfolio",
     label: "Portfolio",
     key: "2",
     icon: "M3 13h3v-3H3v3zm0-5h3V3H3v5zm5 5h5V8H8v5zm0-7h5V3H8v3z",
@@ -73,7 +73,7 @@ const ROOT = NAV.find((n) => n.href === "/") as NavItem;
  */
 export function sectionOf(pathname: string): NavItem | null {
   const path = pathname.replace(/\/+$/, "") || "/";
-  if (path === "/") return ROOT;
+  if (path === "/" || path === "/securities" || path.startsWith("/securities/")) return ROOT;
   return (
     NAV.filter((n) => n.href !== "/" && (path === n.href || path.startsWith(`${n.href}/`))).sort(
       (a, b) => b.href.length - a.href.length,
