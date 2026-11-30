@@ -10,7 +10,7 @@ import SecuritySections, {
   type SectionId,
 } from "@/components/securities/SecuritySections";
 import { book } from "@/lib/data";
-import { direction, marketCap, multiple, pct, shareCount, usd0, usd2 } from "@/lib/format";
+import { direction, marketCap, pct, shareCount, usd0, usd2 } from "@/lib/format";
 import { isLive, priceHistory, quoteFor, tradingStats } from "@/lib/market";
 import { edgarSymbol } from "@/lib/market/symbols";
 import { positionFor, weight } from "@/lib/portfolio";
@@ -123,6 +123,11 @@ export default async function SecurityPage({
   // A market cap is a live price times a share count, and the share count is
   // free from XBRL. Falling back to the sample figure is why NVIDIA used to
   // read $4.48T whatever the market did.
+  //
+  // When it does fall back, the label has to say so. Until now the note under
+  // this field explained why the computed figure was *missing* while a sample
+  // figure sat above it — a determination printed as though it were fixed.
+  const capComputed = Boolean(quote && shares);
   const capB =
     quote && shares ? (quote.price * shares.shares) / 1e9 : (entry?.marketCapB ?? null);
 
@@ -145,6 +150,20 @@ export default async function SecurityPage({
   // saying it "needs price × shares outstanding" for something that has no
   // share count to find.
   const fundLike = fund || /\b(ETF|FUND|TRUST)\b/i.test(name);
+
+  // The citation under the market cap: what fixed it, or why it is not fixed.
+  const capNote =
+    quote && shares
+      ? `${shareCount(shares.shares)} ${
+          shares.average ? "diluted avg shares" : "shares"
+        } · ${shares.form || "filing"} · ${shares.asOf}${
+          shares.tickers > 1 ? ` · ${shares.tickers} tickers at EDGAR` : ""
+        }`
+      : capB !== null
+        ? "invented for this build — no share count was available to compute it"
+        : fundLike
+          ? "a fund reports holdings, not shares outstanding"
+          : "no recent share count in EDGAR's XBRL facts";
 
   const priceNote = quote
     ? `${pct(quote.dayPct)} · ${
@@ -179,47 +198,67 @@ export default async function SecurityPage({
             </span>
           </header>
 
+          {/* The catalogue label. Every field names the source that fixes it;
+              a field this build invented is hatched, tagged, and says the word.
+              See docs/design-direction.md. */}
           <div className="kv">
             <div>
               <div className="k">Last</div>
               <div className="v">{quote ? usd2(quote.price) : "—"}</div>
-              <div className={`nt ${quote ? direction(quote.dayPct) : ""}`}>{priceNote}</div>
+              <div className={`det ${quote ? direction(quote.dayPct) : ""}`}>{priceNote}</div>
               {quote?.outside && (
-                <div className="nt">
+                <div className="det">
                   {quote.outside.label} {usd2(quote.outside.price)} {pct(quote.outside.pct)}
                 </div>
               )}
             </div>
-            <div>
-              <div className="k">Market cap</div>
+
+            <div className={capComputed ? undefined : "uncertain"}>
+              <div className="k">
+                Market cap
+                {!capComputed && capB !== null && <span className="dtag">sample</span>}
+              </div>
               <div className="v">{marketCap(capB)}</div>
-              <div className="nt">
-                {shares
-                  ? `${shareCount(shares.shares)} ${
-                      shares.average ? "diluted avg shares" : "shares"
-                    }, ${shares.form || "filing"} ${shares.asOf}${
-                      shares.tickers > 1 ? ` · ${shares.tickers} tickers at EDGAR` : ""
-                    }`
-                  : fundLike
-                    ? "a fund reports holdings, not shares outstanding"
-                    : "no recent share count in EDGAR's XBRL facts"}
-              </div>
+              <div className="det">{capNote}</div>
             </div>
-            <div>
-              <div className="k">Held</div>
+
+            {/* The only figure on this page asserting something about the
+                reader's own money — and the book behind it is invented. */}
+            <div className={held ? "uncertain" : undefined}>
+              <div className="k">
+                Held
+                {held && <span className="dtag">sample</span>}
+              </div>
               <div className="v">{held ? `${weight(held).toFixed(1)}%` : "—"}</div>
-              <div className="nt">
-                {held ? `${usd0(held.value)} · ${pct(held.totalPct)}` : "not in the book"}
+              <div className="det">
+                {held
+                  ? `${usd0(held.value)} · ${pct(
+                      held.totalPct,
+                    )} — no brokerage is connected, so this weight is invented`
+                  : "not in the book"}
               </div>
             </div>
+
+            {/* One slot, one meaning. This used to swap itself for a sample
+                forward P/E whenever EDGAR had no fiscal year end, with no note
+                at all in that case. */}
             <div>
-              <div className="k">{profile?.fiscalYearEnd ? "Fiscal year end" : "P/E forward"}</div>
+              <div className="k">Fiscal year end</div>
               <div className="v">
                 {profile?.fiscalYearEnd
                   ? `${profile.fiscalYearEnd.slice(0, 2)}/${profile.fiscalYearEnd.slice(2)}`
-                  : multiple(entry?.forwardPE ?? null)}
+                  : "—"}
               </div>
-              {profile?.cik && <div className="nt">CIK {profile.cik.replace(/^0+/, "")}</div>}
+              <div className="det">
+                {profile?.cik ? (
+                  <>
+                    EDGAR filer data · CIK{" "}
+                    <span className="m">{profile.cik.replace(/^0+/, "")}</span>
+                  </>
+                ) : (
+                  "no EDGAR registrant carries this symbol"
+                )}
+              </div>
             </div>
           </div>
 
@@ -244,6 +283,9 @@ export default async function SecurityPage({
         </section>
 
         <section className="pane">
+          {/* Filings is the only section drawn from a source. The other four
+              take the dagger, and the legend below says what it means — so a
+              reader learns the convention once and reads it everywhere. */}
           <nav className="tabs2" aria-label="Research sections">
             {SECTIONS.map((s) => (
               <Link
@@ -253,6 +295,14 @@ export default async function SecurityPage({
                 scroll={false}
               >
                 {s.label}
+                {s.id !== "filings" && (
+                  <>
+                    <span className="dag" aria-hidden="true">
+                      {" †"}
+                    </span>
+                    <span className="sr"> — not yet determined, sample content</span>
+                  </>
+                )}
               </Link>
             ))}
           </nav>
