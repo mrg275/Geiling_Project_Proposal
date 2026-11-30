@@ -15,12 +15,15 @@ export default function NotFound() {
           index of US registrants and US-registered funds — which is what search covers, all
           39,000 of them, so a symbol missing from it is one the SEC does not list.
         </p>
+        {/* Securities owns `/` and `/securities` redirects there, so these two
+            buttons both landed on the same page until this was fixed — one of
+            them under the wrong name. One button, one destination. */}
         <div className="btns" style={{ marginTop: 16 }}>
           <Link className="btn" href="/">
-            Portfolio
-          </Link>
-          <Link className="btn sec" href="/securities">
             Search securities
+          </Link>
+          <Link className="btn sec" href="/portfolio">
+            Portfolio
           </Link>
         </div>
       </div>
