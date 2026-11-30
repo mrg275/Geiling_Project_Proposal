@@ -1317,3 +1317,8 @@ textarea:focus { border-bottom-color: var(--ink); }
 @media (max-width: 620px) {
   .page { display: none; }
 }
+
+/* Mobile: the securities tab row scrolls inside itself instead of widening the page. */
+.tabs2 { min-width: 0; max-width: 100%; }
+.main, .main > * { min-width: 0; }
+.tabs2 { position: relative; }
