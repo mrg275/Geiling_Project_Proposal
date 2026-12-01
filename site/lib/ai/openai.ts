@@ -82,18 +82,26 @@ function positiveEnv(name: string, fallback: number): number {
  *  between a quarter and nine dollars. The intent was about six dollars a day.
  *
  *  So a dollar ceiling sits beside the call ceiling and the tighter one binds.
- *  It is derived from the call ceiling rather than configured separately —
- *  25 calls x $0.25, the worst single call measured by hand — so there is one
- *  knob, and raising it raises both. `AI_DAILY_USD_LIMIT` overrides the
- *  derived figure for anyone who wants the two set independently.
+ *  It is derived from the call ceiling rather than configured separately, so
+ *  there is one knob and raising it raises both. `AI_DAILY_USD_LIMIT`
+ *  overrides the derived figure for anyone who wants the two set separately.
+ *
+ *  $0.25 is an **allowance, not a measurement**: it is what a call has to
+ *  average for twenty-five of them to come to the six dollars intended. The
+ *  most expensive call actually measured is $0.37, above it — which is the
+ *  point. A mix that is all dense 10-K pulls will hit the dollar ceiling
+ *  before the call ceiling and stop early, and that is the ceiling working,
+ *  not a mis-set constant.
  *
  *  The arithmetic, stated plainly because it is the number that matters:
- *    - 25 calls x $0.25 worst case = $6.25 a day, per instance.
- *    - Before the dollar ceiling, the same 25 calls could reach $9.25.
+ *    - 25 calls x $0.25 allowed = $6.25 a day, per instance. This is the
+ *      figure quoted everywhere else, and it binds first in practice.
+ *    - 25 calls x $0.37 measured worst = $9.25, which is what the call
+ *      ceiling alone used to permit and what the dollar ceiling now refuses.
  */
-const WORST_CALL_USD = 0.25;
+const BUDGETED_CALL_USD = 0.25;
 const DAILY_LIMIT = positiveEnv("AI_DAILY_CALL_LIMIT", 25);
-const DAILY_USD_LIMIT = positiveEnv("AI_DAILY_USD_LIMIT", DAILY_LIMIT * WORST_CALL_USD);
+const DAILY_USD_LIMIT = positiveEnv("AI_DAILY_USD_LIMIT", DAILY_LIMIT * BUDGETED_CALL_USD);
 
 /** What a call is assumed to cost while it is in flight.
  *
