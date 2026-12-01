@@ -23,7 +23,7 @@ export default function UserConvictionList({ selectedId }: { selectedId?: string
   if (list.length === 0) {
     return (
       <p className="uc-empty fine">
-        None written yet. <Link href="/convictions/new">Write one</Link>, or promote a seedling below.
+        <Link href="/convictions/new">Write one</Link> or promote a seedling.
       </p>
     );
   }

@@ -12,9 +12,6 @@ export default function ExposureMap() {
       <header>
         <h2>Exposure map</h2>
         <span className="pill">sample</span>
-        <span className="hint">
-          {funded[0].pct.toFixed(1)}% of the book sits behind one idea
-        </span>
       </header>
       <div className="pad">
         <div className="xbar">

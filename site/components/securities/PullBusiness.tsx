@@ -65,9 +65,7 @@ export default function PullBusiness({
           </ul>
         )}
         <p className="fine" style={{ marginTop: 10 }}>
-          Read from the 10-K&rsquo;s business section with {result.model}, $
-          {result.usd.toFixed(2)}. Cached against the accession number, so it holds until the next
-          annual report.
+          From the 10-K · {result.model} · ${result.usd.toFixed(2)}
         </p>
       </>
     );
@@ -76,14 +74,7 @@ export default function PullBusiness({
   return (
     <>
       <p className="fine">
-        {industry ? (
-          <>
-            EDGAR classifies this registrant as <strong>{industry}</strong>, which is a code, not an
-            answer. The business section of the 10-K is the answer.
-          </>
-        ) : (
-          <>Nothing free describes this business, but its 10-K does.</>
-        )}
+        {industry ? <>EDGAR code: {industry}</> : <>Not yet read from the 10-K.</>}
       </p>
       <div className="btns" style={{ marginTop: 10 }}>
         <button className="btn" type="button" onClick={pull} disabled={pulling}>
@@ -91,8 +82,8 @@ export default function PullBusiness({
         </button>
         <span className="fine">
           {pulling
-            ? "One model call, 10–30 seconds."
-            : `~$${estimatedUsd.toFixed(2)} of credits, once for this company`}
+            ? "10–30 seconds"
+            : `~$${estimatedUsd.toFixed(2)}, once`}
         </span>
       </div>
       {error && (

@@ -10,7 +10,6 @@ export default function Flagged() {
     <section className="pane">
       <header>
         <h2>Flagged</h2>
-        <span className="hint">against your convictions</span>
       </header>
       {book.flagged.map((idea) => (
         <Link className="fl" href={`/securities/${idea.ticker}`} key={idea.kind + idea.ticker}>

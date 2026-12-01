@@ -59,14 +59,13 @@ export default function PullTakeaways({
           ))}
         </ul>
         <p className="fine" style={{ marginTop: 10 }}>
-          {result.truncated && "Document truncated at the input limit. "}
-          Pulled {new Date(result.at).toLocaleDateString("en-US", {
+          {result.truncated && "Truncated · "}
+          {new Date(result.at).toLocaleDateString("en-US", {
             day: "numeric",
             month: "short",
             year: "numeric",
           })}{" "}
-          with {result.model}, ${result.usd.toFixed(2)}. Cached against the accession number, so
-          reading it again is free.
+          · {result.model} · ${result.usd.toFixed(2)}
         </p>
       </>
     );
@@ -80,8 +79,8 @@ export default function PullTakeaways({
         </button>
         <span className="fine">
           {pulling
-            ? "One model call, 20–60 seconds."
-            : `~$${estimatedUsd.toFixed(2)} of credits, once for this filing`}
+            ? "20–60 seconds"
+            : `~$${estimatedUsd.toFixed(2)}, once`}
         </span>
       </div>
       {error && (

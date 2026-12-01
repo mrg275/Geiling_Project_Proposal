@@ -151,7 +151,6 @@ export default function MyBook({ book }: { book: StoredBook }) {
         <section className="pane">
           <header>
             <h2>Holdings</h2>
-            <span className="hint">{rows.length} positions · your import</span>
           </header>
           <div className="tw">
             <table>
@@ -202,8 +201,7 @@ export default function MyBook({ book }: { book: StoredBook }) {
           </div>
           <div className="pad-b" style={{ borderTop: "1px solid var(--line)" }}>
             <p className="fine">
-              Held in this browser only. Prices: {source}. Share counts and costs never leave the
-              device; the price route is sent ticker symbols and nothing else.
+              Stays in this browser; only symbols are sent.
             </p>
           </div>
         </section>
@@ -260,8 +258,8 @@ function bookSeries(
   const missing = book.holdings.length - usable.length;
   const sampleShaped = usable.some(({ hist }) => hist.provenance.source === "sample");
   const note =
-    "Today's share counts held over the window, not your trade history. " +
-    (sampleShaped ? "Some lines use sample prices because no market-data key is set. " : `Closes from ${spine.provenance.source === "alpaca" ? "Alpaca" : "the sample generator"}. `) +
-    (missing > 0 ? `${missing} holding${missing === 1 ? "" : "s"} had no history and are left out.` : "");
+    "Today's shares, held over the window. " +
+    (sampleShaped ? "Some lines sample. " : `Closes: ${spine.provenance.source === "alpaca" ? "Alpaca" : "sample"}. `) +
+    (missing > 0 ? `${missing} without history left out.` : "");
   return { series, labels, note };
 }

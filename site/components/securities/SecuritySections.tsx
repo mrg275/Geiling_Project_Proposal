@@ -39,7 +39,7 @@ export default function SecuritySections({
         </div>
         <div className="pad-b" style={{ borderTop: "1px solid var(--line)" }}>
           <p className="lbl" style={{ marginBottom: 10 }}>
-            What semis analysts actually value this on
+            Industry ratios
           </p>
           {security.industryRatios.map((ratio, i) => (
             <div
@@ -104,11 +104,8 @@ export default function SecuritySections({
         </div>
         <div className="pad-b" style={{ borderTop: "1px solid var(--line)" }}>
           <p className="fine">
-            Peers by revenue exposure to accelerated computing, not by sector code — which is why
-            a foundry and a memory maker are not in this table and a connectivity company is.
-            Every multiple here is sample content, the subject&rsquo;s own row included, so its
-            market cap in this table can disagree with the computed one above. The one above is
-            the real figure: a live price times the share count on the latest filing&rsquo;s cover.
+            <span className="dtag" style={{ marginLeft: 0 }}>sample</span> Peers by exposure to
+            accelerated computing.
           </p>
         </div>
       </>
@@ -189,10 +186,7 @@ export default function SecuritySections({
   return (
     <>
       <div className="pad">
-        <p className="sub">
-          {security.debates.length} unresolved arguments. Everything else about this company is
-          settled enough to be in the price already.
-        </p>
+        <p className="sub">{security.debates.length} open questions.</p>
       </div>
       {security.debates.map((d) => (
         <article className="art" key={d.question}>

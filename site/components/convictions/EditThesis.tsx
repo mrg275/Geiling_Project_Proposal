@@ -23,7 +23,7 @@ export default function EditThesis({ thesis }: { thesis: string }) {
         >
           {open ? "Cancel" : "Edit thesis"}
         </button>
-        {saved && <span className="fine">Saved in this tab only — no database yet.</span>}
+        {saved && <span className="fine">Saved in this tab only.</span>}
       </div>
 
       {open && (

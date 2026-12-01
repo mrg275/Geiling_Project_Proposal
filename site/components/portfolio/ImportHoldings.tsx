@@ -71,16 +71,8 @@ export default function ImportHoldings({
     <section className="pane imp">
       <header>
         <h2>{empty ? "Import your holdings" : "Replace holdings"}</h2>
-        <span className="hint">stays in this browser</span>
       </header>
       <div className="pad">
-        {empty && (
-          <p className="sub" style={{ marginBottom: 12 }}>
-            Nothing is imported yet. Load a portfolio CSV to see your own book priced, or switch to
-            sample data above to demo without any personal figures.
-          </p>
-        )}
-
         <label
           className={`imp-drop${over ? " over" : ""}`}
           onDragOver={(e) => {
@@ -123,10 +115,8 @@ export default function ImportHoldings({
         </details>
 
         <p className="fine" style={{ marginTop: 12 }}>
-          Yahoo Finance&rsquo;s portfolio export is read as is (Symbol, Quantity, Purchase Price,
-          Commission; one row per lot). A plain <code>ticker,shares,cost</code> file works too, with
-          cost as the price paid per share. The file is parsed in this browser and stored in its
-          local storage. It is never uploaded; only ticker symbols are sent, to fetch prices.
+          Yahoo Finance export or <code>ticker,shares,cost</code>. Read in this browser, never
+          uploaded.
         </p>
 
         {error && (

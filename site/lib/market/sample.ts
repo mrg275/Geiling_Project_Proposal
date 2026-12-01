@@ -24,8 +24,7 @@ import type {
 } from "./types";
 
 export const SAMPLE_NOTE =
-  "Sample prices — no market-data source is connected, so the shape is invented. " +
-  "Only the close, the day move and the one-year return are anchored.";
+  "Sample prices; no market-data source connected.";
 
 const provenance: Provenance = { source: "sample", delayed: false, note: SAMPLE_NOTE };
 

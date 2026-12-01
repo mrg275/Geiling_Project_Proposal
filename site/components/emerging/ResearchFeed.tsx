@@ -35,7 +35,6 @@ export default function ResearchFeed({ domains }: { domains: Pick<Domain, "id" |
     };
   }, [active, papers, errors]);
 
-  const domain = domains.find((d) => d.id === active);
   const list = papers[active];
   const error = errors[active];
 
@@ -43,7 +42,7 @@ export default function ResearchFeed({ domains }: { domains: Pick<Domain, "id" |
     <section className="pane" style={{ marginBottom: 16 }}>
       <header>
         <h2>New research</h2>
-        <span className="hint">arXiv, newest submissions</span>
+        <span className="hint">arXiv</span>
       </header>
       <div className="pad">
         <nav className="filters rf" aria-label="Research domain">
@@ -53,23 +52,17 @@ export default function ResearchFeed({ domains }: { domains: Pick<Domain, "id" |
             </button>
           ))}
         </nav>
-        {domain && (
-          <p className="fine" style={{ marginTop: 10 }}>
-            {domain.why} Preprints are not peer reviewed and are not milestones; they are where a
-            milestone tends to show up first.
-          </p>
-        )}
       </div>
 
       {error ? (
         <div className="art">
           <p className="fine" role="alert">
-            {error} Nothing is shown in its place.
+            {error}
           </p>
         </div>
       ) : !list ? (
         <div className="art">
-          <p className="fine">Reading arXiv…</p>
+          <p className="fine">Loading…</p>
         </div>
       ) : list.length === 0 ? (
         <div className="art">

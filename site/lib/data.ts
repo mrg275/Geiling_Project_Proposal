@@ -206,7 +206,7 @@ export const book: Book = {
 
   unassigned: { value: 91120, pct: 21.7, tickers: ["VOO", "CRWD", "Cash"] },
   exposureNote:
-    "Alphabet also carries \u201ccustom silicon takes share\u201d, counted once above. \u201cSeat pricing breaks\u201d has no positions behind it.",
+    "Alphabet counted once.",
 
   correlationMatrix: {
     tickers: ["NVDA", "MSFT", "AMZN", "GOOGL", "PLTR"],

@@ -60,7 +60,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link className="brand" href="/">
               <i className="mark" aria-hidden="true">C</i>
               <b>Conviction</b>
-              <span>Personal investing</span>
             </Link>
             <Nav />
           </aside>
@@ -69,11 +68,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div id="main">
               <SectionGate>{children}</SectionGate>
             </div>
-            <p className="foot">
-              Sample data unless a line on the page says otherwise — the securities pages name
-              their source under every figure, and a <span className="dtag">sample</span> tag
-              marks any figure invented for this build. <BookProvenance asOf={book.asOf} /> Article
-              and research links point at publication home pages, not at the invented stories.
+            <p className="foot conventions">
+              <BookProvenance asOf={book.asOf} />
             </p>
           </div>
         </div>

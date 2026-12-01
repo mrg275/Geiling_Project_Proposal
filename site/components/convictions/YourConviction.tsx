@@ -72,7 +72,7 @@ export default function YourConviction({ id }: { id: string }) {
     return (
       <section className="pane">
         <div className="pad-b">
-          <p className="fine">Reading this browser&rsquo;s convictions…</p>
+          <p className="fine">Loading…</p>
         </div>
       </section>
     );
@@ -85,8 +85,7 @@ export default function YourConviction({ id }: { id: string }) {
         </header>
         <div className="pad">
           <p className="sub">
-            That conviction is not stored in this browser. Convictions you write live only on the
-            device you wrote them on.
+            Not stored in this browser.
           </p>
           <div className="btns" style={{ marginTop: 12 }}>
             <Link className="btn sec" href="/convictions">
@@ -247,7 +246,7 @@ export default function YourConviction({ id }: { id: string }) {
         <section className="pane">
           <header>
             <h2>Correlation between them</h2>
-            <span className="hint">{matrix.sessions} sessions of daily returns</span>
+            <span className="hint">{matrix.sessions} sessions</span>
           </header>
           <div className="pad">
             <div className="tw">
@@ -277,10 +276,7 @@ export default function YourConviction({ id }: { id: string }) {
               </table>
             </div>
             <p className="fine" style={{ marginTop: 14 }}>
-              From six months of closes via the price route.
-              {historySample
-                ? " No market-data key is set, so these closes are sample-shaped and the figures are not real."
-                : " Closes from Alpaca."}
+              {historySample ? <span className="dtag" style={{ marginLeft: 0 }}>sample</span> : "Alpaca closes."}
               {tickers.length > MAX_CORR ? ` First ${MAX_CORR} tickers only.` : ""}
             </p>
           </div>
