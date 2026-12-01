@@ -5,19 +5,16 @@ import { useEffect, useState } from "react";
 export const THEME_KEY = "conviction-theme";
 type Theme = "dark" | "light";
 
-/** Paper is the default whatever the OS is set to; this switch overrides it to
- *  night and the choice is remembered per browser. The matching `data-theme`
- *  stamp is set by an inline script in the document head, before first paint,
- *  so there is no flash of the wrong sheet.
- *
- *  Night is a second palette rather than an inversion: the plate and label
- *  printed warm grey on near-black, with the paper grain dropped. */
+/** Dark is the default whatever the OS is set to; this switch overrides it and
+ *  the choice is remembered per browser. The matching `data-theme` stamp is set
+ *  by an inline script in the document head, before first paint, so there is no
+ *  flash of the wrong theme. */
 export default function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>("light");
+  const [theme, setTheme] = useState<Theme>("dark");
 
   useEffect(() => {
     const attr = document.documentElement.getAttribute("data-theme");
-    setTheme(attr === "dark" ? "dark" : "light");
+    setTheme(attr === "light" ? "light" : "dark");
   }, []);
 
   function choose(next: Theme) {
