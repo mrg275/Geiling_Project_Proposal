@@ -1337,3 +1337,19 @@ html[data-hide="1"] .amt { filter: blur(9px); user-select: none; }
    important sentence in the panel and .fine is sized for citations. */
 .tgt-lead p { font-size: 13px; color: var(--ink2); }
 .tgt-lead b { color: var(--ink); font-weight: 600; }
+/* --- comps --- */
+/* Six columns, each with a citation under its figure, so this table is wider
+   than the 520px the shared rule assumes: at 390px it scrolls inside .tw
+   rather than crushing the tags into two-character columns. */
+.comps table { min-width: 660px; }
+/* The citation lines are the whole point of the tab, and the shared `td`
+   rule is nowrap — which pushed "RevenueFromContractWithCustomerExcluding-
+   AssessedTax" 300px past the end of the table. They wrap; the figures above
+   them do not. */
+.comps td .un { white-space: normal; max-width: 15ch; margin-top: 3px; }
+.comps td:first-child .un { max-width: 24ch; }
+/* The company whose page this is. A neutral fill and a weight, not a hue: the
+   three data hues belong to convictions, and the reader already knows which
+   ticker they typed. */
+.comps tr.me td { background: var(--surf2); box-shadow: inset 2px 0 0 var(--line2); }
+.comps tr.me .tk { font-weight: 600; }

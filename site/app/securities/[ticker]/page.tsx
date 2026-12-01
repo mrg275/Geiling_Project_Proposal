@@ -46,6 +46,15 @@ export async function generateMetadata({ params }: { params: Promise<{ ticker: s
   return { title: name ? `${symbol} · ${name}` : symbol };
 }
 
+/** Vercel's default function ceiling is well under what a cold Comps read
+ *  costs: the peer table is several multi-megabyte EDGAR documents, and the
+ *  first reader of a large filer pays for all of them. Sixty seconds is the
+ *  most a Hobby deployment will grant, and `MAX_PEERS` in lib/sec/peers.ts is
+ *  set so the slowest code measured lands inside it with room to spare. The
+ *  two numbers are a pair — moving either one without the other is how this
+ *  page starts timing out on banks. */
+export const maxDuration = 60;
+
 export default async function SecurityPage({
   params,
   searchParams,
