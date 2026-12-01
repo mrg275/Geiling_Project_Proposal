@@ -266,6 +266,8 @@ export default async function SecurityPage({
                     EDGAR filer data · CIK{" "}
                     <span className="m">{profile.cik.replace(/^0+/, "")}</span>
                   </>
+                ) : registrant ? (
+                  "EDGAR did not answer, so the fiscal year end is not known right now"
                 ) : (
                   "no EDGAR registrant carries this symbol"
                 )}

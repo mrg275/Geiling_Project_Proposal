@@ -1007,6 +1007,10 @@ html[data-hide="1"] .amt { filter: blur(9px); user-select: none; }
 .uc-empty { padding: 10px 16px 14px; margin: 0; }
 .pill.uc-sample { font-size: 9.5px; padding: 0 5px; vertical-align: 1px; }
 .nc-from { border-top: 1px solid var(--line); }
+/* Promote scrolls the form into view; keep its header clear of the sticky bar,
+   which wraps to two rows at phone width. */
+.pane.nc { scroll-margin-top: 96px; }
+@media (max-width: 620px) { .pane.nc { scroll-margin-top: 140px; } }
 .nc-tickers { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .nc-tk { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
 .nc-range { width: 100%; max-width: 320px; accent-color: var(--accent); }
@@ -1026,6 +1030,10 @@ html[data-hide="1"] .amt { filter: blur(9px); user-select: none; }
    useEdgeHints sets data-more only while the row overflows. */
 .nav[data-more],
 .tabs2[data-more] { --fade: 36px; }
+/* The nav items are wide uppercase labels, so a 36px fade only softened the
+   last two letters and the row still read as cut off at rest. Fade over most
+   of an item instead: the clipped label dissolves rather than stops. */
+.nav[data-more] { --fade: 96px; }
 .nav[data-more="right"],
 .tabs2[data-more="right"] {
   -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent);

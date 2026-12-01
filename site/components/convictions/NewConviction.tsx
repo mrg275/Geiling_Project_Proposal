@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { book } from "@/lib/data";
@@ -33,6 +33,7 @@ export default function NewConviction({ seedlingId }: { seedlingId?: string }) {
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [extra, setExtra] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const formRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     setHeld(heldTickers());
@@ -46,6 +47,24 @@ export default function NewConviction({ seedlingId }: { seedlingId?: string }) {
       }
     }
   }, [seedlingId]);
+
+  // Below the two-column breakpoint this form sits under the exposure map and
+  // the conviction list, about 2000px down at 390px wide. Arriving from
+  // Promote, bring it into view once the prefill has rendered. The frame wait
+  // lets the router's own scroll-to-top finish first. Only when it is not
+  // already on screen, so wide layouts do not jump.
+  useEffect(() => {
+    if (!seedlingId) return;
+    const id = requestAnimationFrame(() => {
+      const el = formRef.current;
+      if (!el) return;
+      const top = el.getBoundingClientRect().top;
+      if (top >= 0 && top < window.innerHeight * 0.6) return;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [seedlingId, seed]);
 
   const answered = answers.filter((a) => a.trim().length > 0).length;
 
@@ -68,7 +87,7 @@ export default function NewConviction({ seedlingId }: { seedlingId?: string }) {
   }
 
   return (
-    <section className="pane">
+    <section className="pane nc" ref={formRef}>
       <header>
         <h2>New conviction</h2>
         <span className="hint">
