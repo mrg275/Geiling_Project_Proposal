@@ -10,10 +10,10 @@
  *  Keyed on the accession number like every other pull, so a company's answer
  *  is paid for once and then stands until it files again.
  */
-import { FOREVER, cached } from "@/lib/cache";
+import { FOREVER, cache } from "@/lib/cache";
 import { secText } from "@/lib/sec/client";
 import type { Filing } from "@/lib/sec/submissions";
-import { ask, parseJsonLoosely } from "./openai";
+import { ask, assertCanSpend, parseJsonLoosely } from "./openai";
 import { filingToText } from "./takeaways";
 
 /** The cap on the slice. Twenty thousand tokens of business section is more
@@ -107,44 +107,63 @@ Reply with JSON only, in this shape:
 /** What a first pull costs, for the button face. */
 export const BUSINESS_COST_USD = 0.04;
 
+export const businessKey = (cik: string, accession: string) => `ai:business:${cik}:${accession}`;
+
+/** The answer if it has already been paid for, or null. Costs nothing and
+ *  needs no key: a company already pulled stays readable either way. */
+export const cachedBusiness = (cik: string, accession: string) =>
+  cache.get<BusinessResult>(businessKey(cik, accession));
+
 export async function businessFor(
   cik: string,
   filing: Filing,
   companyName: string,
 ): Promise<BusinessResult> {
-  return cached(`ai:business:${cik}:${filing.accession}`, FOREVER, async () => {
-    const html = await secText(filing.url);
-    const text = businessSection(filingToText(html));
+  const key = businessKey(cik, filing.accession);
+  const hit = await cachedBusiness(cik, filing.accession);
+  if (hit !== null) return hit;
 
-    const result = await ask({
-      instructions: INSTRUCTIONS,
-      input: [
-        `Company: ${companyName}`,
-        `Source: ${filing.form}, filed ${filing.filed}, business section only.`,
-        "",
-        "--- BEGIN FILING TEXT ---",
-        text,
-        "--- END FILING TEXT ---",
-      ].join("\n"),
-      maxOutputTokens: 900,
-      effort: "low",
-    });
+  /* Key and budget before the download, for the reason written out at length
+   * in takeaways.ts: this route had the same defect. It fetched the 10-K and
+   * only then found out there was no key, which made an unauthenticated POST
+   * into a way of having this server pull arbitrary EDGAR documents under the
+   * owner's real SEC_USER_AGENT contact. Nothing below this line runs unless a
+   * pull could actually finish. */
+  await assertCanSpend();
 
-    const parsed = parseJsonLoosely<{ how?: string; streams?: RevenueStream[] }>(result.text);
-    const how = (parsed?.how ?? "").trim();
-    if (!how) {
-      // Don't cache a dud forever — let the next click try again.
-      throw new Error("The model did not return a usable description for this filing.");
-    }
+  const html = await secText(filing.url);
+  const text = businessSection(filingToText(html));
 
-    return {
-      how,
-      streams: (parsed?.streams ?? []).filter(
-        (s) => typeof s?.name === "string" && s.name.trim().length > 0,
-      ),
-      model: result.model,
-      usd: result.usd,
-      at: result.at,
-    };
+  const result = await ask({
+    instructions: INSTRUCTIONS,
+    input: [
+      `Company: ${companyName}`,
+      `Source: ${filing.form}, filed ${filing.filed}, business section only.`,
+      "",
+      "--- BEGIN FILING TEXT ---",
+      text,
+      "--- END FILING TEXT ---",
+    ].join("\n"),
+    maxOutputTokens: 900,
+    effort: "low",
   });
+
+  const parsed = parseJsonLoosely<{ how?: string; streams?: RevenueStream[] }>(result.text);
+  const how = (parsed?.how ?? "").trim();
+  if (!how) {
+    // Don't cache a dud forever — let the next click try again.
+    throw new Error("The model did not return a usable description for this filing.");
+  }
+
+  const answer: BusinessResult = {
+    how,
+    streams: (parsed?.streams ?? []).filter(
+      (s) => typeof s?.name === "string" && s.name.trim().length > 0,
+    ),
+    model: result.model,
+    usd: result.usd,
+    at: result.at,
+  };
+  await cache.set(key, answer, FOREVER);
+  return answer;
 }

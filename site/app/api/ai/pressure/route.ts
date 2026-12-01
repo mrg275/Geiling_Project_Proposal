@@ -6,28 +6,31 @@
  *  Those never leave the browser, and the form says so above the button.
  */
 import { AiBudgetExceeded, AiUnavailable, spendToday } from "@/lib/ai/openai";
+import { rejectCrossSite, rejectRateLimited } from "@/lib/ai/gate";
 import { pressureTest } from "@/lib/ai/pressure";
 
 /** A conviction is a sentence. Anything longer is a pasted document, which is
  *  both a worse question-generator and a bigger bill. */
 const MAX_CLAIM = 600;
 
-/** Ten a minute per client, per process — a backstop for a stuck button. The
- *  real ceiling is AI_DAILY_CALL_LIMIT, enforced in lib/ai/openai.ts. */
-const WINDOW_MS = 60_000;
-const PER_WINDOW = 10;
-const hits = new Map<string, number[]>();
-
-function limited(client: string): boolean {
-  const now = Date.now();
-  const recent = (hits.get(client) ?? []).filter((t) => now - t < WINDOW_MS);
-  recent.push(now);
-  hits.set(client, recent);
-  if (hits.size > 5000) hits.clear();
-  return recent.length > PER_WINDOW;
-}
-
 export async function POST(request: Request) {
+  const notOurs = rejectCrossSite(request);
+  if (notOurs) return notOurs;
+
+  /* Ten a minute per caller — a backstop for a stuck button, not the real
+   * ceiling, which is the reservation in lib/ai/openai.ts. The limiter itself
+   * now lives in lib/ai/gate.ts: this route and the emerging one had a local
+   * copy each, both of them keyed on the first entry of `x-forwarded-for`,
+   * which is the one value in that header the caller writes. Rotating it
+   * through fourteen made-up addresses got fourteen pulls through a limit of
+   * ten. One shared helper, so there is one place to be wrong. */
+  const tooMany = rejectRateLimited(request, {
+    bucket: "pressure",
+    perWindow: 10,
+    message: "Too many requests. Wait a minute.",
+  });
+  if (tooMany) return tooMany;
+
   let body: { claim?: unknown };
   try {
     body = await request.json();
@@ -41,11 +44,6 @@ export async function POST(request: Request) {
       { error: "Write the conviction as a sentence first — there is nothing to argue with yet." },
       { status: 400 },
     );
-  }
-
-  const client = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  if (limited(client)) {
-    return Response.json({ error: "Too many requests. Wait a minute." }, { status: 429 });
   }
 
   try {

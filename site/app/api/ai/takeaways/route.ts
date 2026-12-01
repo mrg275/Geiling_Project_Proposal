@@ -1,5 +1,6 @@
-import { takeawaysFor } from "@/lib/ai/takeaways";
-import { AiBudgetExceeded, AiUnavailable, spendToday } from "@/lib/ai/openai";
+import { cachedTakeaways, takeawaysFor } from "@/lib/ai/takeaways";
+import { AiBudgetExceeded, AiUnavailable, assertCanSpend, spendToday } from "@/lib/ai/openai";
+import { rejectCrossSite, rejectRateLimited } from "@/lib/ai/gate";
 import { company, findFiling } from "@/lib/sec/submissions";
 import { padCik } from "@/lib/sec/client";
 
@@ -9,8 +10,32 @@ import { padCik } from "@/lib/sec/client";
  *  triggers a model call: a crawler, a prefetch or a double render must not be
  *  able to spend credits. The page reads the cache directly on the server, so
  *  an already-pulled filing costs nothing to display.
+ *
+ *  The order of the checks below is the expensive part of this file, and it is
+ *  deliberate. Nothing that costs anything — a network fetch, a model call —
+ *  happens until everything that is free has passed:
+ *
+ *    1. Is this request from this app at all?       (headers only)
+ *    2. Has this caller had its minute's worth?     (memory only)
+ *    3. Is the body a valid cik and accession?      (no I/O)
+ *    4. Has this filing already been paid for?      (cache only)
+ *    5. Is there a key, and budget left?            (cache only)
+ *    6. ... only now: EDGAR, and the model.
+ *
+ *  Step 5 used to happen inside the model call, which is to say after the
+ *  whole 10-K had been downloaded. See the note in lib/ai/takeaways.ts.
  */
 export async function POST(request: Request) {
+  const notOurs = rejectCrossSite(request);
+  if (notOurs) return notOurs;
+
+  const tooMany = rejectRateLimited(request, {
+    bucket: "takeaways",
+    perWindow: 10,
+    message: "Too many requests. Wait a minute.",
+  });
+  if (tooMany) return tooMany;
+
   let body: { cik?: string; accession?: string };
   try {
     body = await request.json();
@@ -25,6 +50,16 @@ export async function POST(request: Request) {
   }
 
   try {
+    // A filing already pulled is free and stays free: answered from the cache
+    // before the key is even looked at, which is what makes it safe to refuse
+    // a keyless request further down without taking the read path with it.
+    const done = await cachedTakeaways(cik, accession);
+    if (done !== null) return Response.json({ ...done, spend: await spendToday() });
+
+    // Before `company()` — the first network call in the handler — so a
+    // request that cannot produce an answer fetches nothing at all.
+    await assertCanSpend();
+
     const profile = await company(cik);
     const filing = findFiling(profile, accession);
     if (!filing) {
