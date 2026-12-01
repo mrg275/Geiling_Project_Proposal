@@ -1,6 +1,6 @@
 import { businessFor } from "@/lib/ai/business";
 import { AiBudgetExceeded, AiUnavailable, spendToday } from "@/lib/ai/openai";
-import { company } from "@/lib/sec/submissions";
+import { company, findFiling } from "@/lib/sec/submissions";
 import { padCik } from "@/lib/sec/client";
 
 /** Read how a company makes money out of its 10-K.
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
 
   try {
     const profile = await company(cik);
-    const filing = profile.recent.find((f) => f.accession === accession);
+    const filing = findFiling(profile, accession);
     if (!filing) {
       return Response.json(
         { error: "That filing is not in this company's recent index." },

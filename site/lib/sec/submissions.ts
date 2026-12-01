@@ -145,6 +145,27 @@ export async function company(cik: string): Promise<Company> {
   });
 }
 
+/** The filing the page offered under this accession, or null.
+ *
+ *  Both halves have to be searched, and the reason is the whole bug this
+ *  fixes. `recent` is truncated to 40 rows to keep the cached payload small,
+ *  but the three key filings are picked from the *entire* history — NVIDIA
+ *  files enough Form 4s and 144s that its 10-K sits 109 rows deep — so a
+ *  filing can be on screen, offered by `keyFilings`, and absent from `recent`.
+ *  Validating against `recent` alone told the reader that the document they
+ *  were looking at "is not in this company's recent index", which was both
+ *  wrong and unfixable from their side.
+ *
+ *  What the page offered is what the button may pull: no more, so an arbitrary
+ *  accession cannot be posted in to spend credits, and no less. */
+export function findFiling(c: Company, accession: string): Filing | null {
+  return (
+    keyFilings(c).find((f) => f.accession === accession) ??
+    c.recent.find((f) => f.accession === accession) ??
+    null
+  );
+}
+
 /** The filings the research page shows, newest first, with nulls dropped. */
 export function keyFilings(c: Company): Filing[] {
   return [c.latest10K, c.latest10Q, c.latestEarnings].filter((f): f is Filing => f !== null);
