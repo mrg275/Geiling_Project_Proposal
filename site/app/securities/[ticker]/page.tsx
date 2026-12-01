@@ -8,7 +8,10 @@ import FilingsSection, { NoFilings } from "@/components/securities/FilingsSectio
 import PriceChart from "@/components/securities/PriceChart";
 import SecuritySearch from "@/components/securities/SecuritySearch";
 import ValuationSection, { ValuationSkeleton } from "@/components/securities/ValuationSection";
-import SecuritySections, {
+import CompsSection, { CompsSkeleton } from "@/components/securities/CompsSection";
+import TargetsSection, { TargetsSkeleton } from "@/components/securities/TargetsSection";
+import DebatesSection from "@/components/securities/DebatesSection";
+import {
   REAL_SECTIONS,
   SECTIONS,
   type SectionId,
@@ -381,15 +384,36 @@ export default async function SecurityPage({
                 fundLike={fundLike}
               />
             </Suspense>
-          ) : sample ? (
-            <SecuritySections security={sample} section={active} />
+          ) : active === "comps" ? (
+            /* Same bargain as valuation: a peer set is several company-facts
+               documents, so it streams in behind the rest of the page. */
+            <Suspense fallback={<CompsSkeleton />}>
+              <CompsSection
+                cik={registrant && !fund ? registrant.cik : null}
+                symbol={symbol}
+                fundLike={fundLike}
+              />
+            </Suspense>
+          ) : active === "targets" ? (
+            <Suspense fallback={<TargetsSkeleton />}>
+              <TargetsSection
+                cik={registrant && !fund ? registrant.cik : null}
+                symbol={symbol}
+                price={quote?.price ?? null}
+                priceSample={quote?.provenance.source === "sample"}
+                shares={shares?.shares ?? null}
+                fundLike={fundLike}
+              />
+            </Suspense>
           ) : (
-            <div className="pad">
-              <p className="fine">
-                Sample research covers NVDA only.{" "}
-                <Link href={`/securities/${symbol}?section=filings`}>See filings</Link>.
-              </p>
-            </div>
+            /* Debates. No Suspense: it reads nothing on load by design — the
+               model runs behind a button, like every other paid pull. */
+            <DebatesSection
+              cik={registrant && !fund ? registrant.cik : null}
+              symbol={symbol}
+              name={name}
+              fundLike={fundLike}
+            />
           )}
         </section>
       </div>
