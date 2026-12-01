@@ -48,15 +48,32 @@ import {
   MAX_LABEL,
   type Category,
 } from "./categories";
+import {
+  MAX_SAVED,
+  SAVED_EVENT,
+  safeUrl,
+  MAX_ID as SAVED_MAX_ID,
+  MAX_SOURCE as SAVED_MAX_SOURCE,
+  MAX_SUMMARY as SAVED_MAX_SUMMARY,
+  MAX_TICKERS as SAVED_MAX_TICKERS,
+  MAX_TITLE as SAVED_MAX_TITLE,
+  type SavedArticle,
+} from "./saved";
 
 /** The marker that says this file is one of ours. Checked before anything else. */
 export const FORMAT = "conviction-export";
 /** Bumped only when a slot's meaning changes, so a reader can tell what it has. */
 export const VERSION = 1;
 
-/** The five things kept in this browser. The names are the file's field names,
+/** The six things kept in this browser. The names are the file's field names,
  *  so renaming one is a format change. */
-export type SlotName = "convictions" | "seedlings" | "holdings" | "categories" | "showSample";
+export type SlotName =
+  | "convictions"
+  | "seedlings"
+  | "holdings"
+  | "categories"
+  | "saved"
+  | "showSample";
 
 interface SlotSpec {
   /** The localStorage key it lives under. */
@@ -83,6 +100,10 @@ const SLOTS: Record<SlotName, SlotSpec> = {
     label: "Emerging-tech categories",
     event: CATEGORIES_EVENT,
   },
+  // Saved news stories. The feed moves on within days, so this is the one
+  // slot whose contents cannot be re-fetched from anywhere: once a story has
+  // left the wire, the copy in here is the only copy.
+  saved: { key: "conviction-saved-news", label: "Saved stories", event: SAVED_EVENT },
   // Not JSON in the store: a "1"/"0" flag, so it needs its own conversion.
   showSample: {
     key: "conviction-portfolio-sample",
@@ -94,7 +115,14 @@ const SLOTS: Record<SlotName, SlotSpec> = {
 /** Convictions first, because they are the only thing here that cannot be
  *  rebuilt from a broker export: if a write fails part way through a restore,
  *  the irreplaceable work is already in. */
-const ORDER: SlotName[] = ["convictions", "seedlings", "categories", "holdings", "showSample"];
+const ORDER: SlotName[] = [
+  "convictions",
+  "seedlings",
+  "categories",
+  "saved",
+  "holdings",
+  "showSample",
+];
 
 export const SLOT_ORDER = ORDER;
 export const slotLabel = (slot: SlotName) => SLOTS[slot].label;
@@ -271,6 +299,8 @@ function count(slot: SlotName, n: number): string {
       return `${n} saved`;
     case "categories":
       return `${n} watched`;
+    case "saved":
+      return `${n} kept`;
     default:
       return String(n);
   }
@@ -310,6 +340,7 @@ export interface PlanValues {
   seedlings?: Seed[];
   holdings?: StoredBook;
   categories?: Category[];
+  saved?: SavedArticle[];
   showSample?: boolean;
 }
 
@@ -394,6 +425,10 @@ export function parseExport(source: string, fileName: string | null): ImportPlan
         values.categories = readCategories(raw, notes);
         break;
       }
+      case "saved": {
+        values.saved = readSaved(raw, notes);
+        break;
+      }
       case "holdings": {
         const book = readBook(raw, notes);
         if (book) values.holdings = book;
@@ -443,6 +478,8 @@ function incomingDetail(slot: SlotName, v: PlanValues): string {
       return count(slot, v.seedlings?.length ?? 0);
     case "categories":
       return count(slot, v.categories?.length ?? 0);
+    case "saved":
+      return count(slot, v.saved?.length ?? 0);
     case "holdings": {
       const n = v.holdings?.holdings.length ?? 0;
       return `${n} position${n === 1 ? "" : "s"}`;
@@ -705,6 +742,69 @@ function readCategories(value: unknown, notes: string[]): Category[] {
   return out;
 }
 
+/** Tickers on a saved story. Capped harder than a conviction's, because this
+ *  list came off a news wire rather than out of the person's own typing. */
+const savedTickers = (v: unknown): string[] =>
+  (Array.isArray(v) ? v : [])
+    .map((t) => (typeof t === "string" ? t.trim().toUpperCase() : ""))
+    .filter((t) => TICKER.test(t))
+    .slice(0, SAVED_MAX_TICKERS);
+
+/** Saved stories from an untrusted file.
+ *
+ *  These get the strictest read in this module, because a saved story is the
+ *  only thing in a backup that somebody else wrote: a headline and a link off
+ *  a news wire, round-tripped through a file on a disk. The link goes through
+ *  the same `safeUrl` the feed itself uses, which admits http(s) and nothing
+ *  else — so a `javascript:` url cannot reach storage by way of an import, and
+ *  a story whose link does not survive that check is dropped rather than kept
+ *  without one. A saved story you cannot open is not worth restoring.
+ */
+function readSaved(value: unknown, notes: string[]): SavedArticle[] {
+  const rows = list(value, "saved", MAX_SAVED, notes);
+  const out: SavedArticle[] = [];
+  const ids = new Set<string>();
+
+  rows.forEach((row, i) => {
+    const at = `saved[${i}]`;
+    if (!isRecord(row)) {
+      notes.push(`${at} is ${describe(row)}, not a saved story; dropped.`);
+      return;
+    }
+    const id = text(row.id, SAVED_MAX_ID).trim();
+    const title = text(row.title, SAVED_MAX_TITLE).trim();
+    if (!id || !title) {
+      notes.push(`${at} has no ${id ? "headline" : "id"}; dropped.`);
+      return;
+    }
+    const url = safeUrl(row.url);
+    if (!url) {
+      notes.push(`${at} (${quoted(title.slice(0, 60))}) carries no usable http link; dropped.`);
+      return;
+    }
+    if (ids.has(id)) {
+      notes.push(`${at} repeats the id ${quoted(id)}; the first one was kept.`);
+      return;
+    }
+    ids.add(id);
+    out.push({
+      id,
+      title,
+      url,
+      source: text(row.source, SAVED_MAX_SOURCE).trim(),
+      kind: row.kind === "filing" ? "filing" : "article",
+      at: text(row.at, 40).trim(),
+      summary: typeof row.summary === "string" ? text(row.summary, SAVED_MAX_SUMMARY) : null,
+      tickers: savedTickers(row.tickers),
+      // A file hand-edited to drop this would otherwise sort to the bottom
+      // for ever; treating it as "just saved" is the harmless reading.
+      savedAt: text(row.savedAt, 40).trim() || new Date().toISOString(),
+    });
+  });
+
+  return out;
+}
+
 /** The imported book. Returns null when nothing in it is usable, which is not
  *  fatal for the file as a whole: the rest still restores and the note says the
  *  holdings here were left alone. */
@@ -930,6 +1030,26 @@ function forMerge(slot: SlotName, v: PlanValues): Resolved {
 
   const ids = new Set(here.map(idOf));
   let add = incoming.filter((row) => !ids.has(idOf(row)));
+
+  if (slot === "saved") {
+    // Held newest-first, so a merge has to re-sort rather than append: stories
+    // saved on the other machine last month would otherwise land on top of
+    // one saved here this morning. Over the cap the oldest go, which is the
+    // one case in this module where something is dropped silently enough to
+    // need saying out loud in the line below.
+    const savedAtOf = (row: unknown) =>
+      isRecord(row) && typeof row.savedAt === "string" ? row.savedAt : "";
+    const merged = [...here, ...add].sort((a, b) => savedAtOf(b).localeCompare(savedAtOf(a)));
+    const dropped = Math.max(0, merged.length - MAX_SAVED);
+    const parts = [`${add.length} added`, `${here.length} already here and kept`];
+    if (dropped > 0) {
+      parts.push(`the ${dropped} oldest dropped — ${MAX_SAVED} is as many as this keeps`);
+    }
+    return {
+      payload: JSON.stringify(merged.slice(0, MAX_SAVED)),
+      line: `${label} — ${parts.join(", ")}.`,
+    };
+  }
 
   if (slot === "categories") {
     // Two lists of categories typed on two machines will share labels without
