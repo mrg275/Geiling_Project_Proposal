@@ -1,57 +1,70 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { book } from "@/lib/data";
+import { addConviction, parseTickers, seedById, shortFrom, type Seed } from "@/lib/local/convictions";
+import { heldTickers } from "@/lib/local/holdings";
 
 const PLACEHOLDER = "Power and cooling, not silicon, will limit AI compute by 2027.";
+
+/** Which follow-up a seedling's "what would make this firm?" answers: the one
+ *  asking what shows up if you are right. */
+const FIRM_WHEN_QUESTION = 3;
 
 /** Writing a conviction down is the easy half. The five follow-ups are the
  *  product: they force the belief into something with a date, a mechanism and a
  *  condition that would kill it, which is what the rest of the interface then
- *  scores positions against. */
-export default function NewConviction() {
+ *  scores positions against.
+ *
+ *  Saved to this browser. Arriving from a seedling's Promote prefills the
+ *  sentence and the matching follow-up, and links the two once saved. */
+export default function NewConviction({ seedlingId }: { seedlingId?: string }) {
   const questions = book.pressureTestQuestions;
+  const router = useRouter();
+  const [seed, setSeed] = useState<Seed | null>(null);
   const [draft, setDraft] = useState("");
   const [asked, setAsked] = useState(false);
   const [answers, setAnswers] = useState<string[]>(() => questions.map(() => ""));
-  const [saved, setSaved] = useState(false);
+  const [short, setShort] = useState("");
+  const [score, setScore] = useState(6);
+  const [held, setHeld] = useState<string[]>([]);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [extra, setExtra] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setHeld(heldTickers());
+    if (!seedlingId) return;
+    const s = seedById(seedlingId);
+    setSeed(s);
+    if (s) {
+      setDraft(s.idea);
+      if (s.firmWhen) {
+        setAnswers((prev) => prev.map((a, i) => (i === FIRM_WHEN_QUESTION ? s.firmWhen : a)));
+      }
+    }
+  }, [seedlingId]);
 
   const answered = answers.filter((a) => a.trim().length > 0).length;
 
-  if (saved) {
-    return (
-      <section className="pane">
-        <header>
-          <h2>Saved</h2>
-          <span className="hint">in this tab only</span>
-        </header>
-        <div className="pad">
-          <p className="sub">&ldquo;{draft}&rdquo;</p>
-          <p className="fine" style={{ marginTop: 12 }}>
-            {answered} of {questions.length} follow-ups answered. Nothing is written anywhere yet —
-            convictions live in memory until the database lands, so this one disappears on reload.
-          </p>
-          <div className="btns" style={{ marginTop: 16 }}>
-            <Link className="btn sec" href="/convictions">
-              Back to convictions
-            </Link>
-            <button
-              className="btn sec"
-              type="button"
-              onClick={() => {
-                setSaved(false);
-                setAsked(false);
-                setDraft("");
-                setAnswers(questions.map(() => ""));
-              }}
-            >
-              Write another
-            </button>
-          </div>
-        </div>
-      </section>
-    );
+  function save() {
+    setError(null);
+    const tickers = [...new Set([...picked, ...parseTickers(extra)])];
+    try {
+      const saved = addConviction({
+        title: draft.trim(),
+        short: short.trim() || shortFrom(draft.trim()),
+        score,
+        answers,
+        tickers,
+        fromSeedling: seed?.id ?? null,
+      });
+      router.push(`/convictions/yours?id=${saved.id}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not save.");
+    }
   }
 
   return (
@@ -66,6 +79,19 @@ export default function NewConviction() {
       {asked && (
         <div className="prog" aria-hidden="true">
           <i style={{ width: `${(answered / questions.length) * 100}%` }} />
+        </div>
+      )}
+
+      {seedlingId && (
+        <div className="pad-b nc-from">
+          {seed ? (
+            <p className="fine">
+              <span className="pill">seedling</span> Promoting &ldquo;{seed.idea}&rdquo;. Its
+              &ldquo;firm when&rdquo; is filled in as follow-up {FIRM_WHEN_QUESTION + 1}.
+            </p>
+          ) : (
+            <p className="fine">That seedling is not in this browser any more. Starting blank.</p>
+          )}
         </div>
       )}
 
@@ -130,9 +156,83 @@ export default function NewConviction() {
             </div>
           ))}
 
+          <div className="q">
+            <label className="qt" htmlFor="nc-short">
+              Short name
+            </label>
+            <input
+              id="nc-short"
+              type="text"
+              value={short}
+              placeholder={shortFrom(draft)}
+              onChange={(e) => setShort(e.target.value)}
+            />
+          </div>
+
+          <div className="q">
+            <label className="qt" htmlFor="nc-score">
+              How sure are you? {score} of 10
+            </label>
+            <input
+              id="nc-score"
+              type="range"
+              min={1}
+              max={10}
+              value={score}
+              onChange={(e) => setScore(Number(e.target.value))}
+              className="nc-range"
+            />
+          </div>
+
+          <div className="q">
+            <p className="qt">Which tickers express it?</p>
+            {held.length > 0 ? (
+              <div className="nc-tickers" role="group" aria-label="Imported holdings">
+                {held.map((t) => (
+                  <label key={t} className="nc-tk">
+                    <input
+                      type="checkbox"
+                      checked={picked.has(t)}
+                      onChange={(e) =>
+                        setPicked((prev) => {
+                          const next = new Set(prev);
+                          if (e.target.checked) next.add(t);
+                          else next.delete(t);
+                          return next;
+                        })
+                      }
+                    />
+                    <span className="tk">{t}</span>
+                  </label>
+                ))}
+              </div>
+            ) : (
+              <p className="fine" style={{ marginBottom: 8 }}>
+                No holdings imported in this browser. <Link href="/portfolio">Import them</Link> to
+                pick from your book, or type tickers below.
+              </p>
+            )}
+            <label className="sr" htmlFor="nc-extra">
+              Other tickers
+            </label>
+            <input
+              id="nc-extra"
+              type="text"
+              value={extra}
+              placeholder="Other tickers, comma separated (need not be held)"
+              onChange={(e) => setExtra(e.target.value)}
+              style={{ marginTop: 8 }}
+            />
+          </div>
+
           <div className="pad-b" style={{ borderTop: "1px solid var(--line)" }}>
+            {error && (
+              <p className="imp-err" role="alert">
+                {error}
+              </p>
+            )}
             <div className="btns">
-              <button className="btn" type="button" onClick={() => setSaved(true)}>
+              <button className="btn" type="button" onClick={save} disabled={!draft.trim()}>
                 Save conviction
               </button>
               <button className="btn sec" type="button" onClick={() => setAsked(false)}>
@@ -142,6 +242,9 @@ export default function NewConviction() {
                 Discard
               </Link>
             </div>
+            <p className="fine" style={{ marginTop: 10 }}>
+              Saved in this browser only. Nothing is sent to the server.
+            </p>
           </div>
         </>
       )}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { book } from "@/lib/data";
 import { keyVar } from "@/lib/keys";
 import Seedlings from "./Seedlings";
+import UserConvictionList from "./UserConvictionList";
 
 export default function ConvictionList({ selectedId }: { selectedId?: string }) {
   return (
@@ -12,6 +13,8 @@ export default function ConvictionList({ selectedId }: { selectedId?: string }) 
           + New
         </Link>
       </header>
+      <UserConvictionList selectedId={selectedId} />
+      <p className="uc-head fine">Sample convictions</p>
       {book.convictions.map((c) => (
         <Link
           className="li"
@@ -19,7 +22,9 @@ export default function ConvictionList({ selectedId }: { selectedId?: string }) 
           href={`/convictions/${c.id}`}
           aria-current={c.id === selectedId ? "page" : undefined}
         >
-          <div className="t">{c.title}</div>
+          <div className="t">
+            {c.title} <span className="pill uc-sample">sample</span>
+          </div>
           <div className="m2">
             <span>
               {c.tickers.length
