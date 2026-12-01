@@ -20,6 +20,7 @@ import {
 } from "@/lib/local/notion";
 import type { Mode } from "@/lib/local/backup";
 import type { Discovery } from "@/lib/notion/discover";
+import { NotionError } from "@/lib/notion/client";
 import { SLOT_TITLE, SYNC_SLOTS } from "@/lib/notion/contract";
 
 /** Notion sync: a second copy of this browser's data, in the owner's own
@@ -85,7 +86,22 @@ export default function NotionSync() {
   };
 
   function failed(e: unknown) {
-    setError(e instanceof Error ? e.message : "That did not work, and gave no reason.");
+    const said = e instanceof Error ? e.message : "That did not work, and gave no reason.";
+    /* Notion answers a bad credential with "API token is invalid." and stops
+     * there, which is true and tells you nothing about which of the three
+     * likely mistakes you made. The first person to use this panel had the
+     * site's own address in the box, put there by a browser filling in what it
+     * took for a password — long enough and no spaces, so every bound this
+     * app checks let it through and Notion's four words were all they got. */
+    const is401 = e instanceof NotionError && e.status === 401;
+    setError(
+      is401
+        ? `${said} Notion will not say why, so: the secret is the one on the integration's own ` +
+            "page under Internal Integration Secret, it begins ntn_ (or secret_ on an older " +
+            "integration), and it is not the page URL, the database URL or this app's address. " +
+            "Press Replace and paste it again."
+        : said,
+    );
   }
 
   async function check() {
@@ -159,6 +175,12 @@ export default function NotionSync() {
   function keep() {
     const trimmed = typing.trim();
     if (!trimmed) return;
+    const complaint = notASecret(trimmed);
+    if (complaint) {
+      setError(complaint);
+      return;
+    }
+    setError(null);
     if (!saveToken(trimmed)) {
       setStorageRefused(true);
       return;
@@ -357,6 +379,47 @@ export default function NotionSync() {
 }
 
 /* ------------------------------------------------------------- pieces ----- */
+
+/** A sentence when the pasted value is plainly not a Notion secret, null when
+ *  it is worth trying.
+ *
+ *  This exists because of a real failure, not a hypothetical one. A password
+ *  field is a magnet for a browser's autofill, and the first person to set
+ *  this up ended up with `site-dun-seven-95.vercel.app` in the box: long
+ *  enough, no spaces, so it cleared every bound the route checks, went to
+ *  Notion, and came back "API token is invalid." — four true words that point
+ *  at nothing. Catching it here costs a round trip and explains itself.
+ *
+ *  The prefix check only *warns* through the URL branch; it never refuses a
+ *  value for failing to start with `ntn_`. Notion has already renamed that
+ *  prefix once, from `secret_`, and a field that hard-codes today's spelling
+ *  starts rejecting valid secrets the next time they change it. A thing that
+ *  is shaped like a web address is a different matter: that is never a
+ *  credential, whatever Notion calls its tokens next year.
+ */
+function notASecret(value: string): string | null {
+  if (value.startsWith("ntn_") || value.startsWith("secret_")) return null;
+
+  const looksLikeUrl =
+    /^[a-z][a-z0-9+.-]*:\/\//i.test(value) || /^[\w-]+(\.[\w-]+)+(\/|$)/.test(value);
+  if (looksLikeUrl) {
+    return (
+      "That is a web address, not a Notion secret — nothing was saved and nothing was sent. " +
+      "A browser filling in a password field is the usual cause. The secret is on the " +
+      "integration's own page at notion.so/my-integrations, under Internal Integration Secret, " +
+      "and it begins ntn_. It is not the page URL and not this app's address."
+    );
+  }
+
+  if (value.length < 20) {
+    return (
+      "That is too short to be a Notion integration secret — nothing was saved. They are " +
+      "around fifty characters and begin ntn_."
+    );
+  }
+
+  return null;
+}
 
 /** Enough of the secret to recognise it, and not enough to use it. */
 function mask(token: string): string {
