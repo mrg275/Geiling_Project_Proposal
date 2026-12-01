@@ -85,7 +85,7 @@ export default function PortfolioHome({ sample }: { sample: React.ReactNode }) {
       {view === "loading" && (
         <section className="pane">
           <div className="pad-b">
-            <p className="fine">Reading holdings stored in this browser…</p>
+            <p className="fine">Loading…</p>
           </div>
         </section>
       )}
@@ -93,8 +93,7 @@ export default function PortfolioHome({ sample }: { sample: React.ReactNode }) {
       {view === "sample" && (
         <>
           <p className="pf-note">
-            <span className="pill">sample</span> Every figure below is invented for the demo. No
-            holdings are shown. Switch to &ldquo;Your holdings&rdquo; to see an imported book.
+            <span className="pill">sample</span> Invented figures.
           </p>
           {sample}
         </>

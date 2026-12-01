@@ -19,7 +19,8 @@ export default async function BusinessModel({
   profile: Company | null;
 }) {
   const note = book.businesses[ticker];
-  const tenK = profile?.latest10K ?? null;
+  // Item 1 is a 10-K heading; a 20-F or 40-F lays the business out differently.
+  const tenK = profile?.latest10K?.form === "10-K" ? profile.latest10K : null;
   if (!note && !tenK) return null;
 
   const hit =

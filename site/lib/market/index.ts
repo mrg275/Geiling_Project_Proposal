@@ -57,7 +57,7 @@ function degradedOrThrow<T extends { provenance: { note: string } }>(
     // what happened in general terms; the upstream text goes to the log.
     provenance: {
       ...value.provenance,
-      note: "The market-data source did not answer. Showing sample prices instead.",
+      note: "Market data did not answer; sample prices.",
     },
   };
 }

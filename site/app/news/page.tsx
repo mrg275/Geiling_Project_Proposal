@@ -23,16 +23,9 @@ export default async function NewsPage({
     <NewsFeed fallback={fallback} />
     <section className="pane">
       <header>
-        <h2>Sample reading list</h2>
+        <h2>Reading list</h2>
         <span className="pill">sample</span>
       </header>
-      <div className="pad-b">
-        <p className="fine">
-          The curated list the section is designed around, tagged by conviction. These stories are
-          invented for the prototype and link to publication home pages.
-        </p>
-      </div>
-
       <div className="pad">
         <nav className="filters" aria-label="Filter by conviction">
           <Link href="/news" aria-current={active ? undefined : "page"}>

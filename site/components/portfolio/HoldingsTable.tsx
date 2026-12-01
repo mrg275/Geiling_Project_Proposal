@@ -11,7 +11,6 @@ export default function HoldingsTable() {
     <section className="pane">
       <header>
         <h2>Holdings</h2>
-        <span className="hint">{positions.length} positions</span>
       </header>
       <div className="tw">
         <table>

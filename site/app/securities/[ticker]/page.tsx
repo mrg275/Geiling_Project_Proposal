@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import BusinessModel from "@/components/securities/BusinessModel";
 import TradingRange from "@/components/securities/TradingRange";
-import FilingsSection from "@/components/securities/FilingsSection";
+import FilingsSection, { NoFilings } from "@/components/securities/FilingsSection";
 import PriceChart from "@/components/securities/PriceChart";
 import SecuritySearch from "@/components/securities/SecuritySearch";
 import SecuritySections, {
@@ -78,13 +78,8 @@ export default async function SecurityPage({
       // the filings could not be read, the rest of the page still stands.
       console.error(`filings: ${registrant.cik}:`, error instanceof Error ? error.message : error);
       profileError =
-        "SEC EDGAR did not answer, so this company's filings cannot be listed right now. " +
-        "Nothing is shown in their place. Reload in a minute, or open them on EDGAR directly.";
+        "EDGAR did not answer. Reload in a minute, or open the";
     }
-  } else {
-    profileError =
-      "EDGAR's company index does not list this ticker. Funds and trusts file under a separate " +
-      "index, keyed by series rather than symbol, so there is no 10-K to show here.";
   }
   const sample = book.securities[symbol];
   const held = positionFor(symbol);
@@ -167,10 +162,10 @@ export default async function SecurityPage({
           shares.tickers > 1 ? ` · ${shares.tickers} tickers at EDGAR` : ""
         }`
       : capB !== null
-        ? "invented for this build — no share count was available to compute it"
+        ? "no share count to compute it"
         : fundLike
-          ? "a fund reports holdings, not shares outstanding"
-          : "no recent share count in EDGAR's XBRL facts";
+          ? "funds report holdings, not shares"
+          : "no share count in EDGAR";
 
   const priceNote = quote
     ? `${pct(quote.dayPct)} · ${
@@ -242,7 +237,7 @@ export default async function SecurityPage({
                   <>
                     {/* A position value is the reader's money: the hide toggle covers it. */}
                     <span className="amt">{usd0(held.value)}</span>
-                    {` · ${pct(held.totalPct)} — no brokerage is connected, so this weight is invented`}
+                    {` · ${pct(held.totalPct)}`}
                   </>
                 ) : (
                   "not in the book"
@@ -263,13 +258,13 @@ export default async function SecurityPage({
               <div className="det">
                 {profile?.cik ? (
                   <>
-                    EDGAR filer data · CIK{" "}
+                    EDGAR · CIK{" "}
                     <span className="m">{profile.cik.replace(/^0+/, "")}</span>
                   </>
                 ) : registrant ? (
-                  "EDGAR did not answer, so the fiscal year end is not known right now"
+                  "EDGAR did not answer"
                 ) : (
-                  "no EDGAR registrant carries this symbol"
+                  "not an EDGAR registrant"
                 )}
               </div>
             </div>
@@ -281,11 +276,10 @@ export default async function SecurityPage({
             <div className="pad-b" style={{ borderTop: "1px solid var(--line)" }}>
               <p className="fine">
                 {priceError
-                  ? "No price history: the market-data source did not answer. Reload in a minute."
+                  ? "No price history: market data did not answer."
                   : isLive()
-                    ? "No price history: the market-data source has no bars for this symbol. Delisted names, unlisted registrants and most of the OTC tail are not tradable, so there is nothing to draw."
-                    : "No price history: this symbol is outside the sample universe and no market-data source is connected."}{" "}
-                Identity and filings below are live from EDGAR.
+                    ? "No price history for this symbol."
+                    : "No price history: outside the sample set, no market-data source."}
               </p>
             </div>
           )}
@@ -299,29 +293,37 @@ export default async function SecurityPage({
           {/* Filings is the only section drawn from a source. The other four
               take the dagger, and the legend below says what it means — so a
               reader learns the convention once and reads it everywhere. */}
-          <TabStrip label="Research sections" active={active}>
-            {SECTIONS.map((s) => (
-              <Link
-                key={s.id}
-                href={`/securities/${symbol}?section=${s.id}`}
-                aria-current={s.id === active ? "page" : undefined}
-                scroll={false}
-              >
-                {s.label}
-                {s.id !== "filings" && (
-                  <>
-                    <span className="dag" aria-hidden="true">
-                      {" †"}
-                    </span>
-                    <span className="sr"> — not yet determined, sample content</span>
-                  </>
-                )}
-              </Link>
-            ))}
-          </TabStrip>
+          {SECTIONS.length === 1 ? (
+            <header>
+              <h2>{SECTIONS[0].label}</h2>
+            </header>
+          ) : (
+            <TabStrip label="Research sections" active={active}>
+              {SECTIONS.map((s) => (
+                <Link
+                  key={s.id}
+                  href={`/securities/${symbol}?section=${s.id}`}
+                  aria-current={s.id === active ? "page" : undefined}
+                  scroll={false}
+                >
+                  {s.label}
+                  {s.id !== "filings" && (
+                    <>
+                      <span className="dag" aria-hidden="true">
+                        {" †"}
+                      </span>
+                      <span className="sr"> — not yet determined, sample content</span>
+                    </>
+                  )}
+                </Link>
+              ))}
+            </TabStrip>
+          )}
 
           {active === "filings" ? (
-            profileError ? (
+            !registrant ? (
+              <NoFilings fund={fundLike} />
+            ) : profileError ? (
               <div className="pad">
                 <p className="fine" role="status">
                   {profileError}
@@ -340,22 +342,14 @@ export default async function SecurityPage({
                 </p>
               </div>
             ) : profile ? (
-              <FilingsSection profile={profile} />
+              <FilingsSection profile={profile} fund={fundLike} />
             ) : null
           ) : sample ? (
             <SecuritySections security={sample} section={active} />
           ) : (
             <div className="pad">
-              <p className="sub">
-                Live on this page for every ticker: identity and industry from EDGAR, the filings
-                with their takeaways, the price and chart, the 52-week range, and a market cap
-                computed from shares outstanding rather than typed in.
-              </p>
-              <p className="fine" style={{ marginTop: 10 }}>
-                Not yet: P/E, EV/EBITDA and the industry ratios, which need the XBRL fundamentals
-                pipeline; comps, which need a peer list and the same ratios; and targets and
-                debates, which need a research source. Those four tabs carry sample content, and
-                the sample only covers NVDA.{" "}
+              <p className="fine">
+                Sample research covers NVDA only.{" "}
                 <Link href={`/securities/${symbol}?section=filings`}>See filings</Link>.
               </p>
             </div>

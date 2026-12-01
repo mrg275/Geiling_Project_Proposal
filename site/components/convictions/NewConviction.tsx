@@ -91,7 +91,7 @@ export default function NewConviction({ seedlingId }: { seedlingId?: string }) {
       <header>
         <h2>New conviction</h2>
         <span className="hint">
-          {asked ? `${answered} of ${questions.length} answered` : "one sentence to start"}
+          {asked ? `${answered} of ${questions.length}` : ""}
         </span>
       </header>
 
@@ -105,21 +105,16 @@ export default function NewConviction({ seedlingId }: { seedlingId?: string }) {
         <div className="pad-b nc-from">
           {seed ? (
             <p className="fine">
-              <span className="pill">seedling</span> Promoting &ldquo;{seed.idea}&rdquo;. Its
-              &ldquo;firm when&rdquo; is filled in as follow-up {FIRM_WHEN_QUESTION + 1}.
+              <span className="pill">seedling</span> &ldquo;{seed.idea}&rdquo;
             </p>
           ) : (
-            <p className="fine">That seedling is not in this browser any more. Starting blank.</p>
+            <p className="fine">Seedling not found. Starting blank.</p>
           )}
         </div>
       )}
 
       {!asked ? (
         <div className="pad">
-          <p className="sub" style={{ marginBottom: 12 }}>
-            Say it the way you would out loud. The five follow-ups are where it gets sharp enough to
-            trade.
-          </p>
           <label className="sr" htmlFor="draft">
             Your conviction
           </label>
@@ -227,8 +222,7 @@ export default function NewConviction({ seedlingId }: { seedlingId?: string }) {
               </div>
             ) : (
               <p className="fine" style={{ marginBottom: 8 }}>
-                No holdings imported in this browser. <Link href="/portfolio">Import them</Link> to
-                pick from your book, or type tickers below.
+                <Link href="/portfolio">Import holdings</Link> or type tickers.
               </p>
             )}
             <label className="sr" htmlFor="nc-extra">
@@ -262,7 +256,7 @@ export default function NewConviction({ seedlingId }: { seedlingId?: string }) {
               </Link>
             </div>
             <p className="fine" style={{ marginTop: 10 }}>
-              Saved in this browser only. Nothing is sent to the server.
+              Saved in this browser only.
             </p>
           </div>
         </>

@@ -11,7 +11,7 @@ export default function CorrelationMatrix() {
     <section className="pane">
       <header>
         <h2>Correlation inside the AI sleeve</h2>
-        <span className="hint">90-day daily returns</span>
+        <span className="hint">90 days</span>
       </header>
       <div className="pad">
         <div className="tw">
@@ -40,9 +40,6 @@ export default function CorrelationMatrix() {
             </tbody>
           </table>
         </div>
-        <p className="fine" style={{ marginTop: 14 }}>
-          Every cell carries its number; colour only speeds up the scan.
-        </p>
       </div>
     </section>
   );

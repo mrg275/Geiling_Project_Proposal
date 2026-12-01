@@ -62,7 +62,6 @@ export default function PriceChart({
   }, [range, symbol, windows]);
 
   const current = windows[range] ?? shown.current;
-  const spec = PRICE_RANGES.find((r) => r.id === current.range) ?? PRICE_RANGES[3];
 
   const series: CustomSeries[] = [
     {
@@ -109,9 +108,7 @@ export default function PriceChart({
       <PerformanceChart customSeries={series} labels={current.labels} compact />
 
       <p className="fine" style={{ marginTop: 8 }}>
-        {spec.title}, rebased to 100 at{" "}
-        {current.base ? "the previous close" : "the start of the window"}.{" "}
-        {current.provenance.note}
+        Rebased to 100 · {current.provenance.note}
       </p>
 
       {error && (

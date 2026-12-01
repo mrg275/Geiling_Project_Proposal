@@ -61,10 +61,10 @@ export function describeSources(provenances: (Provenance | null)[], fromFile: nu
   if (alpaca.length) {
     const delayed = alpaca.some((p) => p.delayed);
     const iex = alpaca.some((p) => p.feed === "iex");
-    parts.push(`Alpaca${iex ? " (IEX)" : ""}${delayed ? ", 15 minutes delayed" : ""}`);
+    parts.push(`Alpaca${iex ? " (IEX)" : ""}${delayed ? " · 15 min delayed" : ""}`);
   }
-  if (sample) parts.push(`${sample} at sample prices, no market-data key`);
-  if (fromFile) parts.push(`${fromFile} at the price in your CSV`);
+  if (sample) parts.push(`${sample} at sample prices`);
+  if (fromFile) parts.push(`${fromFile} from CSV`);
   if (unpriced) parts.push(`${unpriced} unpriced`);
   return parts.join(" · ") || "No prices yet";
 }

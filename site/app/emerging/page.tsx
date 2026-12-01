@@ -16,18 +16,9 @@ export default function EmergingPage() {
 
       <section className="pane">
         <header>
-          <h2>Sample milestones</h2>
+          <h2>Milestones</h2>
           <span className="pill">sample</span>
         </header>
-        <div className="pad">
-          <p className="sub">
-            Milestones only. Funding rounds, keynotes and demo videos are not milestones.
-          </p>
-          <p className="fine" style={{ marginTop: 8 }}>
-            The format this section is designed around. These items are invented for the prototype;
-            the research list above is real.
-          </p>
-        </div>
         {book.emergingTech.map((item) => (
           <article className="art" key={item.title}>
             <div className="src">

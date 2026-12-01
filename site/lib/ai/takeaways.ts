@@ -102,7 +102,7 @@ Reply with JSON only, in this shape:
  *  button says and a lean one rather less.
  */
 export function typicalPullCostUsd(form: string): number {
-  if (form === "10-K") return 0.25;
+  if (form === "10-K" || form === "20-F" || form === "40-F") return 0.25;
   if (form === "10-Q") return 0.1;
   return 0.05;
 }

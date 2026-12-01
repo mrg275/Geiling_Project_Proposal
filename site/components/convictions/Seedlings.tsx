@@ -55,7 +55,6 @@ export default function Seedlings() {
   return (
     <div className="seedlings">
       <h3 className="sh">Seedlings</h3>
-      <p className="fine">Half-formed ideas. Not scored, no positions behind them.</p>
       {seeds.map((s) => {
         const became = s.promotedTo && live.has(s.promotedTo) ? s.promotedTo : null;
         return (

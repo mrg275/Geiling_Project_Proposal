@@ -68,16 +68,14 @@ export default function NewsFeed({ fallback }: { fallback: string[] }) {
       <header>
         <h2>Your news</h2>
         <span className="hint">
-          {usingSample ? "sample book's tickers" : `${tickers.length} ticker${tickers.length === 1 ? "" : "s"} you follow`}
+          {usingSample ? "" : `${tickers.length} ticker${tickers.length === 1 ? "" : "s"}`}
         </span>
       </header>
 
       <div className="pad">
         {usingSample && (
           <p className="fine" style={{ marginBottom: 10 }}>
-            <span className="pill">sample tickers</span> Nothing imported and no convictions of your
-            own in this browser, so this reads the sample book&rsquo;s tickers. The items themselves
-            are real.
+            <span className="pill">sample tickers</span>
           </p>
         )}
         {watch && !usingSample && (
@@ -108,7 +106,7 @@ export default function NewsFeed({ fallback }: { fallback: string[] }) {
 
       {!watch || (!result && !error) ? (
         <div className="art">
-          <p className="fine">Reading filings and articles for {tickers.join(", ") || "your tickers"}…</p>
+          <p className="fine">Loading…</p>
         </div>
       ) : error ? (
         <div className="art">
@@ -146,7 +144,6 @@ export default function NewsFeed({ fallback }: { fallback: string[] }) {
               {n}
             </p>
           ))}
-          <p className="fine">Only ticker symbols are sent to the server to fetch this.</p>
         </div>
       )}
     </section>

@@ -23,7 +23,7 @@ export default function ConvictionList({ selectedId }: { selectedId?: string }) 
           aria-current={c.id === selectedId ? "page" : undefined}
         >
           <div className="t">
-            {c.title} <span className="pill uc-sample">sample</span>
+            {c.title}
           </div>
           <div className="m2">
             <span>

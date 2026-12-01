@@ -198,15 +198,15 @@ async function feed(kind: "bars" | "quote"): Promise<Feed> {
 
 function provenanceFor(f: Feed): Provenance {
   const delayed = !realtime() || f === "delayed_sip";
-  const lag = delayed ? ", fifteen minutes behind the market" : ", real time";
+  const lag = delayed ? " · 15 min delayed" : " · real time";
   return {
     source: "alpaca",
     feed: f,
     delayed,
     note:
       f === "iex"
-        ? `Alpaca, IEX only — one exchange, a few per cent of the volume${lag}, adjusted for splits and dividends.`
-        : `Alpaca, consolidated tape${lag}, adjusted for splits and dividends.`,
+        ? `Alpaca · IEX only${lag}`
+        : `Alpaca · consolidated tape${lag}`,
   };
 }
 

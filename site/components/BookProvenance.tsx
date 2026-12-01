@@ -1,13 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SHOW_SAMPLE_SECTIONS } from "@/lib/flags";
 import { HOLDINGS_EVENT, loadBook, sampleChosen } from "@/lib/local/holdings";
 
-/** The footer's sentence about where the book's figures come from.
- *
- *  The sample view gets the original warning: no brokerage is connected and
- *  the book is invented. Once holdings are imported and the sample switch is
- *  off, that warning is wrong, so the sentence says what is true instead.
+/** The footer: the provenance legend, then one line on where the book comes
+ *  from — sample (no brokerage connected) or the imported file.
  *  Holdings live in localStorage, so the server always renders the sample
  *  wording and this swaps it after mount. */
 export default function BookProvenance({ asOf }: { asOf: string }) {
@@ -24,19 +22,20 @@ export default function BookProvenance({ asOf }: { asOf: string }) {
     };
   }, []);
 
-  if (imported) {
-    return (
-      <>
-        Figures about the book come from the holdings file imported into this browser and the
-        price route; where a sample price stands in for a live one, it is labelled{" "}
-        <i>sample</i>.
-      </>
-    );
-  }
-  return (
+  const legend = (
     <>
-      No brokerage is connected, so every figure about the book itself, including the sample
-      dated {asOf}, is invented.
+      <b>Det.</b> source · <b>sample</b> invented for this build
+      {SHOW_SAMPLE_SECTIONS && (
+        <>
+          {" "}
+          · <b>†</b> not yet determined
+        </>
+      )}
+      .{" "}
     </>
   );
+  if (imported) {
+    return <>{legend}Book: your imported file, priced by the price route.</>;
+  }
+  return <>{legend}No brokerage connected; sample book as of {asOf}.</>;
 }

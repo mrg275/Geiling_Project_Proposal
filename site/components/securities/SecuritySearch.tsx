@@ -79,7 +79,7 @@ export default function SecuritySearch({ selected }: { selected?: string }) {
             ? "searching…"
             : hits
               ? `${truncated ? "top " : ""}${hits.length} of ${(total ?? 0).toLocaleString("en-US")}`
-              : "your positions"}
+              : ""}
         </span>
       </header>
 
@@ -125,19 +125,12 @@ export default function SecuritySearch({ selected }: { selected?: string }) {
               <div className="t" style={{ fontWeight: 400, margin: 0 }}>
                 {p.name}
               </div>
-              <div className="m2" style={{ marginTop: 5 }}>
-                <span>held</span>
-                <span />
-              </div>
             </Link>
           ))
         : hits.length === 0 && !error
           ? (
               <div className="pad-b" style={{ borderTop: "1px solid var(--line)" }}>
-                <p className="fine">
-                  Nothing matches. The index is US registrants and US-registered funds, so a
-                  foreign listing without an ADR will not appear.
-                </p>
+                <p className="fine">No match among US registrants and funds.</p>
               </div>
             )
           : hits.map((hit) => {
