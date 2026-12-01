@@ -14,26 +14,16 @@
  *  matter rather than instructions in the prompt itself.
  */
 import { AiBudgetExceeded, AiUnavailable, spendToday } from "@/lib/ai/openai";
+import { rejectCrossSite, rejectRateLimited } from "@/lib/ai/gate";
 import { articlesFor, cachedArticles } from "@/lib/ai/emerging";
 import { MAX_FOCUS, MAX_LABEL } from "@/lib/local/categories";
 
-/** Six pulls a minute per client, per process. A pull is a paid call behind a
- *  button; this is the backstop for a stuck finger, not the real ceiling —
- *  that is AI_DAILY_CALL_LIMIT, enforced server-side in lib/ai/openai.ts. */
-const WINDOW_MS = 60_000;
-const PER_WINDOW = 6;
-const hits = new Map<string, number[]>();
-
-function limited(client: string): boolean {
-  const now = Date.now();
-  const recent = (hits.get(client) ?? []).filter((t) => now - t < WINDOW_MS);
-  recent.push(now);
-  hits.set(client, recent);
-  if (hits.size > 5000) hits.clear();
-  return recent.length > PER_WINDOW;
-}
-
 export async function POST(request: Request) {
+  // Both branches below, the free one included. A cross-site page has no
+  // business reading this server's cache either.
+  const notOurs = rejectCrossSite(request);
+  if (notOurs) return notOurs;
+
   let body: { label?: unknown; focus?: unknown; peek?: unknown };
   try {
     body = await request.json();
@@ -59,10 +49,21 @@ export async function POST(request: Request) {
     }
   }
 
-  const client = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  if (limited(client)) {
-    return Response.json({ error: "Too many pulls. Wait a minute." }, { status: 429 });
-  }
+  /* Six pulls a minute per caller. A pull is a paid call behind a button; this
+   * is the backstop for a stuck finger, not the real ceiling — that is the
+   * reservation in lib/ai/openai.ts. The limiter is shared with the other paid
+   * routes now (lib/ai/gate.ts), which is also where the note on why it no
+   * longer trusts the first entry of `x-forwarded-for` lives.
+   *
+   * Below the peek branch on purpose: selecting a category peeks, and reading
+   * the cache is free. Limiting that would break switching between seven
+   * categories in a minute for no saving at all. */
+  const tooMany = rejectRateLimited(request, {
+    bucket: "emerging",
+    perWindow: 6,
+    message: "Too many pulls. Wait a minute.",
+  });
+  if (tooMany) return tooMany;
 
   try {
     const result = await articlesFor(label, focus);

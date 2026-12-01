@@ -8,10 +8,10 @@
  *  The filing text is untrusted input. It is a document to be read, never a
  *  source of instructions, and the prompt says so.
  */
-import { FOREVER, cached } from "@/lib/cache";
+import { FOREVER, cache } from "@/lib/cache";
 import { secText } from "@/lib/sec/client";
 import type { Filing } from "@/lib/sec/submissions";
-import { ask, estimateTokens, parseJsonLoosely } from "./openai";
+import { ask, assertCanSpend, estimateTokens, parseJsonLoosely } from "./openai";
 
 /** Keep well under the 272k-token threshold where input pricing steps up. */
 const MAX_INPUT_TOKENS = 180_000;
@@ -107,52 +107,79 @@ export function typicalPullCostUsd(form: string): number {
   return 0.05;
 }
 
+/** Accession numbers are immutable, so a filing's takeaways are computed once
+ *  and then free forever. */
+export const takeawaysKey = (cik: string, accession: string) =>
+  `ai:takeaways:${cik}:${accession}`;
+
+/** The pull if it has already been paid for, or null. Costs nothing, needs no
+ *  key, and is how both the page and the route answer a filing that is done. */
+export const cachedTakeaways = (cik: string, accession: string) =>
+  cache.get<TakeawaysResult>(takeawaysKey(cik, accession));
+
 export async function takeawaysFor(
   cik: string,
   filing: Filing,
   companyName: string,
 ): Promise<TakeawaysResult> {
-  // Accession numbers are immutable, so a filing's takeaways are computed once
-  // and then free forever.
-  return cached(`ai:takeaways:${cik}:${filing.accession}`, FOREVER, async () => {
-    const html = await secText(filing.url);
-    const full = filingToText(html);
-    const truncated = full.length > MAX_CHARS;
-    const text = truncated ? full.slice(0, MAX_CHARS) : full;
+  const key = takeawaysKey(cik, filing.accession);
+  const hit = await cachedTakeaways(cik, filing.accession);
+  if (hit !== null) return hit;
 
-    const result = await ask({
-      instructions: INSTRUCTIONS,
-      input: [
-        `Company: ${companyName}`,
-        `Filing: ${filing.form}, filed ${filing.filed}${filing.period ? `, period ending ${filing.period}` : ""}`,
-        truncated ? "NOTE: the document below is truncated at the input limit." : "",
-        "",
-        "--- BEGIN FILING TEXT ---",
-        text,
-        "--- END FILING TEXT ---",
-      ]
-        .filter(Boolean)
-        .join("\n"),
-      maxOutputTokens: 1600,
-      effort: "low",
-    });
+  /* The order of the next two statements is the fix for a real defect, so it
+   * is worth saying what it was. The filing was downloaded first and the key
+   * and the budget were checked afterwards, inside `ask`. With no key
+   * configured, a request returned its 501 in 1.47 seconds having pulled the
+   * whole of Apple's 10-K from EDGAR — and pulled it again on every repeat,
+   * because a failed pull caches nothing.
+   *
+   * That made an unauthenticated route into an amplifier for fetching
+   * arbitrary EDGAR documents, carrying this project's real SEC_USER_AGENT
+   * contact. The realistic cost was not the bandwidth: it was the SEC
+   * throttling that contact, which would take the filings half of the app down
+   * with it. Checking first turns the whole thing into a 501 that fetches
+   * nothing. */
+  await assertCanSpend();
 
-    const parsed = parseJsonLoosely<{ takeaways?: Takeaway[] }>(result.text);
-    const takeaways = (parsed?.takeaways ?? []).filter(
-      (t) => typeof t?.point === "string" && t.point.trim().length > 0,
-    );
+  const html = await secText(filing.url);
+  const full = filingToText(html);
+  const truncated = full.length > MAX_CHARS;
+  const text = truncated ? full.slice(0, MAX_CHARS) : full;
 
-    if (takeaways.length === 0) {
-      // Don't cache a dud forever — let the next click try again.
-      throw new Error("The model did not return usable takeaways for this filing.");
-    }
-
-    return {
-      takeaways,
-      truncated,
-      model: result.model,
-      usd: result.usd,
-      at: result.at,
-    };
+  const result = await ask({
+    instructions: INSTRUCTIONS,
+    input: [
+      `Company: ${companyName}`,
+      `Filing: ${filing.form}, filed ${filing.filed}${filing.period ? `, period ending ${filing.period}` : ""}`,
+      truncated ? "NOTE: the document below is truncated at the input limit." : "",
+      "",
+      "--- BEGIN FILING TEXT ---",
+      text,
+      "--- END FILING TEXT ---",
+    ]
+      .filter(Boolean)
+      .join("\n"),
+    maxOutputTokens: 1600,
+    effort: "low",
   });
+
+  const parsed = parseJsonLoosely<{ takeaways?: Takeaway[] }>(result.text);
+  const takeaways = (parsed?.takeaways ?? []).filter(
+    (t) => typeof t?.point === "string" && t.point.trim().length > 0,
+  );
+
+  if (takeaways.length === 0) {
+    // Don't cache a dud forever — let the next click try again.
+    throw new Error("The model did not return usable takeaways for this filing.");
+  }
+
+  const answer: TakeawaysResult = {
+    takeaways,
+    truncated,
+    model: result.model,
+    usd: result.usd,
+    at: result.at,
+  };
+  await cache.set(key, answer, FOREVER);
+  return answer;
 }

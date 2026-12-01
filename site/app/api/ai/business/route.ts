@@ -1,5 +1,6 @@
-import { businessFor } from "@/lib/ai/business";
-import { AiBudgetExceeded, AiUnavailable, spendToday } from "@/lib/ai/openai";
+import { businessFor, cachedBusiness } from "@/lib/ai/business";
+import { AiBudgetExceeded, AiUnavailable, assertCanSpend, spendToday } from "@/lib/ai/openai";
+import { rejectCrossSite, rejectRateLimited } from "@/lib/ai/gate";
 import { company, findFiling } from "@/lib/sec/submissions";
 import { padCik } from "@/lib/sec/client";
 
@@ -9,8 +10,23 @@ import { padCik } from "@/lib/sec/client";
  *  triggers a model call: a crawler, a prefetch or a double render must not be
  *  able to spend credits. The page reads the cache directly on the server, so a
  *  company already pulled costs nothing to display.
+ *
+ *  Same ordering as the takeaways route, for the same reason: cross-site check,
+ *  rate limit, body validation, cache, key and budget — and only then EDGAR and
+ *  the model. Nothing that costs money or bandwidth runs until every free check
+ *  has passed.
  */
 export async function POST(request: Request) {
+  const notOurs = rejectCrossSite(request);
+  if (notOurs) return notOurs;
+
+  const tooMany = rejectRateLimited(request, {
+    bucket: "business",
+    perWindow: 10,
+    message: "Too many requests. Wait a minute.",
+  });
+  if (tooMany) return tooMany;
+
   let body: { cik?: string; accession?: string };
   try {
     body = await request.json();
@@ -25,6 +41,14 @@ export async function POST(request: Request) {
   }
 
   try {
+    // Already paid for: free, and answerable with no key configured.
+    const done = await cachedBusiness(cik, accession);
+    if (done !== null) return Response.json({ ...done, spend: await spendToday() });
+
+    // Before the first network call, so a keyless or out-of-budget request
+    // cannot make this server fetch an EDGAR document.
+    await assertCanSpend();
+
     const profile = await company(cik);
     const filing = findFiling(profile, accession);
     if (!filing) {
