@@ -38,7 +38,7 @@ export default function HoldingsTable() {
                   <Sparkline ticker={p.ticker} change={p.thirtyDayPct} />
                 </td>
                 <td className="n">
-                  {usd0(p.value)}
+                  <span className="amt">{usd0(p.value)}</span>
                   <span className="un">{weight(p).toFixed(1)}% of book</span>
                 </td>
                 <td className={`n ${direction(p.dayPct)}`}>{pct(p.dayPct)}</td>
