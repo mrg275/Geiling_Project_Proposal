@@ -107,10 +107,11 @@ App Router code.
   fourth hue fails those gates: the fourth conviction onward takes the neutral key.
   Don't add a hue to solve a layout problem.
 - **Section gating is one flag.** `ready` in `lib/nav.ts` — the same definition the
-  rail and the command palette read, so they cannot disagree. Unfinished sections
-  render blurred behind a card naming what they're waiting on; that layer is `inert`
-  and `aria-hidden`. Turning a section on is deleting one line. Only **Securities**
-  is finished.
+  rail and the command palette read, so they cannot disagree. A section without it
+  renders blurred behind a card naming what it's waiting on; that layer is `inert`
+  and `aria-hidden`. **All five now carry `ready: true`**, so the glass layer is
+  unused — keep it, because turning a section back off has to stay one line.
+  Securities is the main surface and the home page; Portfolio is not.
 
 ### Data rules — these are the ones that matter
 

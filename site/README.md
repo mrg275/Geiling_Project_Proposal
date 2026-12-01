@@ -5,8 +5,9 @@ Five surfaces: the book and what moved it today, the convictions with the exposu
 correlation behind each one, a filtered reading list, a research page for any security, and
 the week's emerging-technology milestones.
 
-Next.js App Router, TypeScript, no UI framework. Every figure on screen is invented — see
-[What is fake](#what-is-fake).
+Next.js App Router, TypeScript, no UI framework. Some of what is on screen is read from a
+source and some is still invented, and the page always says which — see
+[What is real and what is still sample](#what-is-real-and-what-is-still-sample).
 
 - **Live:** _(Vercel URL — add after first deploy)_
 - **Design prototypes it came from:** [`../prototypes`](../prototypes)
@@ -113,20 +114,26 @@ the chart.
 Dark is the default whatever the OS says. An inline script in `<head>` stamps
 `data-theme` before first paint, so there is no flash of the wrong theme.
 
-## One section is finished; the rest are behind glass
+## The glass layer, and why it is still here
 
 A reader cannot tell a finished section from a sketch by looking, and the
-sketches are the ones made of invented numbers. So only **Securities** renders
-normally. Portfolio, Convictions, News and Emerging tech render blurred under a
-card naming what the section will be and what it is waiting on, and the rail
-marks them "soon" before you click.
+sketches are the ones made of invented numbers. So an unfinished section used to
+render blurred under a card naming what it was waiting on, with the rail marking
+it "soon" before you clicked.
 
-Which ones those are is a `ready` flag in `lib/nav.ts` — the same definition the
-rail and the command palette already read, so the rail and the page cannot
-disagree about what works. Turning a section on is deleting one line.
+All five surfaces now carry `ready: true` in `lib/nav.ts`, so nothing is behind
+glass today. The layer stays in the code deliberately: that flag is the same
+definition the rail and the command palette read, so the rail and the page
+cannot disagree about what works, and turning a section back off has to stay
+what it is now — deleting one line.
 
 The blurred layer is `inert` and `aria-hidden`: it is a texture, not content, so
 it takes no focus and no screen reader reads it. What gets read is the card.
+
+Section gating is not the same thing as the dagger. Inside the Securities page,
+a research tab outside `REAL_SECTIONS` is marked † and says it is sample
+content. That is the finer-grained version of the same promise: never let a
+reader mistake a sketch for a source.
 
 ## What is real and what is still sample
 
