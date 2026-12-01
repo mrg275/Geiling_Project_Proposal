@@ -271,7 +271,9 @@ export default function NotionSync() {
               </p>
             )}
 
-            <Setup />
+            {/* Open until there is a token, because until then it is the only
+                thing on this panel anybody needs to read. */}
+            <Setup open={!token} />
 
             {/* -------------------------------------------------- the actions -- */}
             {!token ? (
@@ -375,11 +377,11 @@ const when = (iso: string) => {
       });
 };
 
-/** For somebody who has never made a Notion integration. Closed by default:
- *  it is four steps and they are only needed once. */
-function Setup() {
+/** For somebody who has never made a Notion integration. Four steps, needed
+ *  once — so they are open while there is no token and foldable afterwards. */
+function Setup({ open }: { open: boolean }) {
   return (
-    <details className="fine ns-setup">
+    <details className="fine ns-setup" open={open}>
       <summary>Setting this up for the first time</summary>
       <ol className="take">
         <li>
