@@ -12,6 +12,11 @@ export const metadata = { title: "News" };
  *  company. The sample half is gone rather than collapsed, because a reader
  *  scrolling past a fold of real stories into invented ones has no way to tell
  *  where the boundary was.
+ *
+ *  The one list on this page that is not the live feed is Saved, and it earns
+ *  that by being yours rather than invented: a story is only there because you
+ *  pressed Save, and what is shown is the copy of it written to this browser
+ *  at that moment. Nothing about it is kept on the server.
  */
 export default function NewsPage() {
   // With nothing imported the feed falls back to the sample book's tickers so

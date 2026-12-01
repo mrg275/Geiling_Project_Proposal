@@ -1199,3 +1199,38 @@ html[data-hide="1"] .amt { filter: blur(9px); user-select: none; }
 @media (max-width: 1039px) {
   .md.sel > .grid { order: -1; }
 }
+
+/* News: the Save control on a story, and the note where a story has no link
+   worth following. Deliberately neutral — a saved story is interface state,
+   not data, so it takes the keyline-and-surface treatment of the filter pills
+   rather than one of the three data hues. Pressing Save must not read as a
+   number on the page. */
+.save {
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.25;
+  cursor: pointer;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  padding: 3px 11px;
+  margin-left: auto;
+}
+.save:hover { color: var(--ink); border-color: var(--line2); }
+.save[aria-pressed="true"] {
+  background: var(--surf3);
+  border-color: var(--line2);
+  color: var(--ink);
+  font-weight: 500;
+}
+.save-none { margin-left: auto; font-style: italic; }
+@media (max-width: 620px) {
+  /* The source row wraps at phone width, where margin-left:auto would strand
+     the control on a line of its own, right-aligned against nothing. A little
+     more padding too: this is the one control on the row that gets tapped, and
+     the pill height a mouse is happy with is a thin target for a thumb. */
+  .save,
+  .save-none { margin-left: 0; }
+  .save { padding: 7px 14px; }
+}
