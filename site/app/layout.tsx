@@ -47,7 +47,8 @@ export const viewport: Viewport = {
  *  the sheet is what opens; night is a real second palette, not an inversion,
  *  and it is one word here to flip which one is the default. */
 const themeInit = `try{var t=localStorage.getItem("conviction-theme");
-document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light")}
+document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");
+if(localStorage.getItem("conviction-hide")==="1")document.documentElement.setAttribute("data-hide","1")}
 catch(e){document.documentElement.setAttribute("data-theme","light")}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="app">
           <aside className="rail">
             <Link className="brand" href="/">
+              <i className="mark" aria-hidden="true">C</i>
               <b>Conviction</b>
               <span>Personal investing</span>
             </Link>
