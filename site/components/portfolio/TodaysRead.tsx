@@ -11,12 +11,14 @@ export default function TodaysRead() {
     <section className="pane">
       <header>
         <h2>Today&rsquo;s read</h2>
-        <span className="hint">{dollars(totals.day)} explained</span>
+        <span className="hint">
+          <span className="amt">{dollars(totals.day)}</span> explained
+        </span>
       </header>
 
       {book.dayThemes.map((theme) => (
         <div className="rr" key={theme.headline}>
-          <div className={`d ${direction(theme.dollars)}`}>{dollars(theme.dollars)}</div>
+          <div className={`d amt ${direction(theme.dollars)}`}>{dollars(theme.dollars)}</div>
           <div>
             <div className="h">{theme.headline}</div>
             <p className="b">{theme.body}</p>
@@ -26,7 +28,7 @@ export default function TodaysRead() {
       ))}
 
       <div className="rr">
-        <div className="d flat">{dollars(dayDrift())}</div>
+        <div className="d amt flat">{dollars(dayDrift())}</div>
         <div>
           <div className="h">No common cause</div>
           <p className="b">{book.dayDriftNote}</p>
