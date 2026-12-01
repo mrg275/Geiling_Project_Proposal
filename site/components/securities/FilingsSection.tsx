@@ -10,18 +10,17 @@ import PullTakeaways from "./PullTakeaways";
  *  already pulled renders them immediately and spends nothing. Only the button
  *  underneath an un-pulled filing costs anything.
  */
-export default async function FilingsSection({ profile }: { profile: Company }) {
+export default async function FilingsSection({
+  profile,
+  fund = false,
+}: {
+  profile: Company;
+  fund?: boolean;
+}) {
   const filings = keyFilings(profile);
 
   if (filings.length === 0) {
-    return (
-      <div className="pad">
-        <p className="fine">
-          No 10-K, 10-Q or earnings 8-K in this registrant&rsquo;s recent index. Funds, trusts and
-          foreign issuers file different forms.
-        </p>
-      </div>
-    );
+    return <NoFilings cik={profile.cik} fund={fund} />;
   }
 
   const withCache = await Promise.all(
@@ -63,5 +62,30 @@ export default async function FilingsSection({ profile }: { profile: Company }) 
         </article>
       ))}
     </>
+  );
+}
+
+/** The empty state. A fund files N-CSR and N-PORT, never a 10-K, so it says
+ *  that rather than implying something is missing. */
+export function NoFilings({ cik, fund }: { cik?: string; fund: boolean }) {
+  const index = cik
+    ? `https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${cik}&owner=include&count=40`
+    : null;
+  return (
+    <div className="pad">
+      <p className="fine">
+        {fund
+          ? "A fund: it files N-CSR and N-PORT reports, not 10-Ks."
+          : "No annual, quarterly or earnings report on EDGAR yet."}
+        {index && (
+          <>
+            {" "}
+            <a href={index} target="_blank" rel="noopener noreferrer">
+              EDGAR filings
+            </a>
+          </>
+        )}
+      </p>
+    </div>
   );
 }

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import BusinessModel from "@/components/securities/BusinessModel";
 import TradingRange from "@/components/securities/TradingRange";
-import FilingsSection from "@/components/securities/FilingsSection";
+import FilingsSection, { NoFilings } from "@/components/securities/FilingsSection";
 import PriceChart from "@/components/securities/PriceChart";
 import SecuritySearch from "@/components/securities/SecuritySearch";
 import SecuritySections, {
@@ -80,9 +80,6 @@ export default async function SecurityPage({
       profileError =
         "EDGAR did not answer. Reload in a minute, or open the";
     }
-  } else {
-    profileError =
-      "EDGAR's company index does not list this ticker.";
   }
   const sample = book.securities[symbol];
   const held = positionFor(symbol);
@@ -318,7 +315,9 @@ export default async function SecurityPage({
           </TabStrip>
 
           {active === "filings" ? (
-            profileError ? (
+            !registrant ? (
+              <NoFilings fund={fundLike} />
+            ) : profileError ? (
               <div className="pad">
                 <p className="fine" role="status">
                   {profileError}
@@ -337,7 +336,7 @@ export default async function SecurityPage({
                 </p>
               </div>
             ) : profile ? (
-              <FilingsSection profile={profile} />
+              <FilingsSection profile={profile} fund={fundLike} />
             ) : null
           ) : sample ? (
             <SecuritySections security={sample} section={active} />
