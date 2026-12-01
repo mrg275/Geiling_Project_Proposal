@@ -16,6 +16,7 @@ export default function ImportHoldings({
   const [fileName, setFileName] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pasted, setPasted] = useState("");
+  const [over, setOver] = useState(false);
 
   function read(text: string, name: string | null) {
     setError(null);
@@ -34,15 +35,26 @@ export default function ImportHoldings({
     }
   }
 
-  async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
+  async function take(file: File | undefined) {
     if (!file) return;
     if (file.size > 2_000_000) {
       setError("That file is over 2 MB, which is not a portfolio export.");
       return;
     }
     read(await file.text(), file.name);
+  }
+
+  async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
+    await take(e.target.files?.[0]);
     e.target.value = "";
+  }
+
+  // Dropping a file reads it the same way as choosing one: in this browser,
+  // nothing sent anywhere.
+  function onDrop(e: React.DragEvent<HTMLLabelElement>) {
+    e.preventDefault();
+    setOver(false);
+    void take(e.dataTransfer.files?.[0]);
   }
 
   function save() {
@@ -69,17 +81,27 @@ export default function ImportHoldings({
           </p>
         )}
 
-        <div className="imp-src">
-          <label className="btn">
-            Choose CSV file
-            <input type="file" accept=".csv,text/csv,text/plain" onChange={onFile} className="sr" />
-          </label>
-          {empty && (
-            <button type="button" className="btn sec" onClick={() => chooseSample(true)}>
+        <label
+          className={`imp-drop${over ? " over" : ""}`}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setOver(true);
+          }}
+          onDragLeave={() => setOver(false)}
+          onDrop={onDrop}
+        >
+          <span>
+            Drop a CSV here or <span className="imp-pick">choose a file</span>
+          </span>
+          <input type="file" accept=".csv,text/csv,text/plain" onChange={onFile} className="sr" />
+        </label>
+        {empty && (
+          <div className="btns" style={{ marginTop: 10 }}>
+            <button type="button" className="btn gh" onClick={() => chooseSample(true)}>
               Show sample data
             </button>
-          )}
-        </div>
+          </div>
+        )}
 
         <details className="imp-paste">
           <summary>Or paste CSV text</summary>

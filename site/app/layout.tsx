@@ -7,6 +7,7 @@ import SectionGate from "@/components/SectionGate";
 import TopBar from "@/components/TopBar";
 import { book } from "@/lib/data";
 import "./globals.css";
+import "./trim.css";
 
 const sans = DM_Sans({
   subsets: ["latin"],
