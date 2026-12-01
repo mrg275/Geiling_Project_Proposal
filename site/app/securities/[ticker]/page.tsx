@@ -238,11 +238,15 @@ export default async function SecurityPage({
               </div>
               <div className="v">{held ? `${weight(held).toFixed(1)}%` : "—"}</div>
               <div className="det">
-                {held
-                  ? `${usd0(held.value)} · ${pct(
-                      held.totalPct,
-                    )} — no brokerage is connected, so this weight is invented`
-                  : "not in the book"}
+                {held ? (
+                  <>
+                    {/* A position value is the reader's money: the hide toggle covers it. */}
+                    <span className="amt">{usd0(held.value)}</span>
+                    {` · ${pct(held.totalPct)} — no brokerage is connected, so this weight is invented`}
+                  </>
+                ) : (
+                  "not in the book"
+                )}
               </div>
             </div>
 
