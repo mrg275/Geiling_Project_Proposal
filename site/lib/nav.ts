@@ -35,9 +35,8 @@ export const NAV: NavItem[] = [
     href: "/convictions",
     label: "Convictions",
     key: "3",
+    ready: true,
     icon: "M8 1.5 2 4.3v3.4c0 3.3 2.5 6 6 7.3 3.5-1.3 6-4 6-7.3V4.3L8 1.5zm0 2 4 1.9v2.3c0 2.4-1.7 4.4-4 5.5-2.3-1.1-4-3.1-4-5.5V5.4l4-1.9z",
-    soon:
-      "Each thesis written down, what sits behind it, and what would change your mind — scored against the positions that express it. Waiting on the brokerage connection.",
   },
   {
     href: "/news",
