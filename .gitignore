@@ -9,3 +9,8 @@ node_modules/
 .env
 .env*.local
 .vercel
+
+# Agent worktrees. Parallel builders get a checkout each under here; they are
+# throwaway, they contain their own .git files, and committing them would
+# nest a repo inside the repo.
+.claude/worktrees/
