@@ -49,10 +49,16 @@ function degradedOrThrow<T extends { provenance: { note: string } }>(
   value: T | null,
   error: unknown,
 ): T {
+  console.error("market:", reason(error));
   if (!value) throw error instanceof Error ? error : new Error(reason(error));
   return {
     ...value,
-    provenance: { ...value.provenance, note: `${reason(error)} Showing sample prices instead.` },
+    // The note reaches the browser (quote routes, the price tile), so it says
+    // what happened in general terms; the upstream text goes to the log.
+    provenance: {
+      ...value.provenance,
+      note: "The market-data source did not answer. Showing sample prices instead.",
+    },
   };
 }
 

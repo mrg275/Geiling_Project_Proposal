@@ -27,7 +27,10 @@ export default async function FilingsSection({ profile }: { profile: Company }) 
   const withCache = await Promise.all(
     filings.map(async (filing) => ({
       filing,
-      cached: await cache.get<TakeawaysResult>(`ai:takeaways:${profile.cik}:${filing.accession}`),
+      // A cache that cannot be read means "not pulled yet", not a broken page.
+      cached: await cache
+        .get<TakeawaysResult>(`ai:takeaways:${profile.cik}:${filing.accession}`)
+        .catch(() => null),
     })),
   );
 

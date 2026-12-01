@@ -28,33 +28,29 @@ export const NAV: NavItem[] = [
     href: "/portfolio",
     label: "Portfolio",
     key: "2",
+    ready: true,
     icon: "M3 13h3v-3H3v3zm0-5h3V3H3v5zm5 5h5V8H8v5zm0-7h5V3H8v3z",
-    soon:
-      "Positions, the day's P&L, exposure per conviction and the correlation inside a sleeve. It needs a brokerage connection: every figure behind it is still invented.",
   },
   {
     href: "/convictions",
     label: "Convictions",
     key: "3",
+    ready: true,
     icon: "M8 1.5 2 4.3v3.4c0 3.3 2.5 6 6 7.3 3.5-1.3 6-4 6-7.3V4.3L8 1.5zm0 2 4 1.9v2.3c0 2.4-1.7 4.4-4 5.5-2.3-1.1-4-3.1-4-5.5V5.4l4-1.9z",
-    soon:
-      "Each thesis written down, what sits behind it, and what would change your mind — scored against the positions that express it. Waiting on the brokerage connection.",
   },
   {
     href: "/news",
     label: "News",
     key: "4",
+    ready: true,
     icon: "M2 3h9v10H3.5A1.5 1.5 0 0 1 2 11.5V3zm10 2h2v6.5a1.5 1.5 0 0 1-1.5 1.5H12V5zM3.5 5h6v1.5h-6V5zm0 3h6v1h-6V8zm0 2.5h4v1h-4v-1z",
-    soon:
-      "Articles filtered by which conviction they bear on rather than by ticker, with the reason they matter stated. Needs a news source, and the convictions real first.",
   },
   {
     href: "/emerging",
     label: "Emerging tech",
     key: "5",
+    ready: true,
     icon: "M8 1.5a4.5 4.5 0 0 1 2.6 8.2v1.8H5.4V9.7A4.5 4.5 0 0 1 8 1.5zM5.4 12.5h5.2v1H5.4v-1zm.8 2h3.6L8.8 15.5H7.2L6.2 14.5z",
-    soon:
-      "Milestones that would change a thesis before they show up in a price. Needs its sources chosen and a cadence for reading them.",
   },
 ];
 

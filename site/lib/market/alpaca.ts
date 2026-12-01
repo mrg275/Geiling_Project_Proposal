@@ -616,3 +616,35 @@ export const alpaca: MarketSource = {
     };
   },
 };
+
+/** One article from Alpaca's news endpoint (Benzinga's wire, on the free plan). */
+export interface AlpacaNewsItem {
+  id: number;
+  headline: string;
+  author: string;
+  created_at: string;
+  updated_at: string;
+  summary: string;
+  url: string;
+  symbols: string[];
+  source: string;
+}
+
+/** Recent articles for up to fifty symbols, newest first.
+ *
+ *  Same keys and the same throttle as the price calls; the caller caches. The
+ *  endpoint is v1beta1, so it lives on its own base rather than `DATA`.
+ */
+export async function alpacaNews(symbols: string[], limit = 50): Promise<AlpacaNewsItem[]> {
+  const body = await request<{ news: AlpacaNewsItem[] }>(
+    "https://data.alpaca.markets/v1beta1",
+    "/news",
+    {
+      symbols: symbols.map(dottedSymbol).join(","),
+      limit: String(Math.min(Math.max(limit, 1), 50)),
+      sort: "desc",
+      include_content: "false",
+    },
+  );
+  return Array.isArray(body.news) ? body.news : [];
+}

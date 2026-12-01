@@ -24,7 +24,7 @@ export default function ConvictionsView({ conviction }: { conviction: Conviction
             <header>
               <h2>{conviction.short}</h2>
               <span className="hint">
-                {conviction.pct.toFixed(1)}% · {usd0(conviction.value)}
+                sample · {conviction.pct.toFixed(1)}% · <span className="amt">{usd0(conviction.value)}</span>
               </span>
             </header>
             <div className="pad">
@@ -86,7 +86,7 @@ export default function ConvictionsView({ conviction }: { conviction: Conviction
                         </Link>
                       </td>
                       <td className="n">
-                        {usd0(p.value)}
+                        <span className="amt">{usd0(p.value)}</span>
                         <span className="un">{weight(p).toFixed(1)}% of book</span>
                       </td>
                       <td className={`n ${direction(p.dayPct)}`}>{pct(p.dayPct)}</td>

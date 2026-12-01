@@ -1,3 +1,4 @@
+import TabStrip from "@/components/TabStrip";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import BusinessModel from "@/components/securities/BusinessModel";
@@ -73,7 +74,12 @@ export default async function SecurityPage({
     try {
       profile = await company(registrant.cik);
     } catch (error) {
-      profileError = error instanceof Error ? error.message : "EDGAR is unreachable.";
+      // The raw message is for the server log. The page says what it knows:
+      // the filings could not be read, the rest of the page still stands.
+      console.error(`filings: ${registrant.cik}:`, error instanceof Error ? error.message : error);
+      profileError =
+        "SEC EDGAR did not answer, so this company's filings cannot be listed right now. " +
+        "Nothing is shown in their place. Reload in a minute, or open them on EDGAR directly.";
     }
   } else {
     profileError =
@@ -95,7 +101,8 @@ export default async function SecurityPage({
   // the symbol has no history — and those are different sentences.
   let priceError: string | null = null;
   const keep = (error: unknown) => {
-    priceError ??= error instanceof Error ? error.message : "The price source failed.";
+    if (!priceError) console.error(`price: ${symbol}:`, error instanceof Error ? error.message : error);
+    priceError ??= "unavailable";
     return null;
   };
 
@@ -180,7 +187,7 @@ export default async function SecurityPage({
         : "no price source connected";
 
   return (
-    <div className="md">
+    <div className="md sel">
       <SecuritySearch selected={symbol} />
 
       <div className="grid">
@@ -231,11 +238,15 @@ export default async function SecurityPage({
               </div>
               <div className="v">{held ? `${weight(held).toFixed(1)}%` : "—"}</div>
               <div className="det">
-                {held
-                  ? `${usd0(held.value)} · ${pct(
-                      held.totalPct,
-                    )} — no brokerage is connected, so this weight is invented`
-                  : "not in the book"}
+                {held ? (
+                  <>
+                    {/* A position value is the reader's money: the hide toggle covers it. */}
+                    <span className="amt">{usd0(held.value)}</span>
+                    {` · ${pct(held.totalPct)} — no brokerage is connected, so this weight is invented`}
+                  </>
+                ) : (
+                  "not in the book"
+                )}
               </div>
             </div>
 
@@ -255,6 +266,8 @@ export default async function SecurityPage({
                     EDGAR filer data · CIK{" "}
                     <span className="m">{profile.cik.replace(/^0+/, "")}</span>
                   </>
+                ) : registrant ? (
+                  "EDGAR did not answer, so the fiscal year end is not known right now"
                 ) : (
                   "no EDGAR registrant carries this symbol"
                 )}
@@ -268,7 +281,7 @@ export default async function SecurityPage({
             <div className="pad-b" style={{ borderTop: "1px solid var(--line)" }}>
               <p className="fine">
                 {priceError
-                  ? `The market-data source failed: ${priceError}`
+                  ? "No price history: the market-data source did not answer. Reload in a minute."
                   : isLive()
                     ? "No price history: the market-data source has no bars for this symbol. Delisted names, unlisted registrants and most of the OTC tail are not tradable, so there is nothing to draw."
                     : "No price history: this symbol is outside the sample universe and no market-data source is connected."}{" "}
@@ -286,7 +299,7 @@ export default async function SecurityPage({
           {/* Filings is the only section drawn from a source. The other four
               take the dagger, and the legend below says what it means — so a
               reader learns the convention once and reads it everywhere. */}
-          <nav className="tabs2" aria-label="Research sections">
+          <TabStrip label="Research sections" active={active}>
             {SECTIONS.map((s) => (
               <Link
                 key={s.id}
@@ -305,12 +318,26 @@ export default async function SecurityPage({
                 )}
               </Link>
             ))}
-          </nav>
+          </TabStrip>
 
           {active === "filings" ? (
             profileError ? (
               <div className="pad">
-                <p className="fine">{profileError}</p>
+                <p className="fine" role="status">
+                  {profileError}
+                  {registrant && (
+                    <>
+                      {" "}
+                      <a
+                        href={`https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${registrant.cik}&type=10-&dateb=&owner=include&count=40`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        EDGAR filing index
+                      </a>
+                    </>
+                  )}
+                </p>
               </div>
             ) : profile ? (
               <FilingsSection profile={profile} />

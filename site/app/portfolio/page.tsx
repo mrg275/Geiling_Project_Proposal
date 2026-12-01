@@ -1,3 +1,4 @@
+import PortfolioHome from "@/components/portfolio/PortfolioHome";
 import HideToggle from "@/components/portfolio/HideToggle";
 import Flagged from "@/components/portfolio/Flagged";
 import HoldingsTable from "@/components/portfolio/HoldingsTable";
@@ -7,9 +8,9 @@ import { book } from "@/lib/data";
 import { direction, dollars, pct, usd0 } from "@/lib/format";
 import { bookTotals } from "@/lib/portfolio";
 
-export const metadata = { title: "Portfolio" };
-
-export default function PortfolioPage() {
+/** The invented book, unchanged, for the demo switch and for anyone who has
+ *  not imported anything. Every figure in it is sample, and it says so. */
+function SampleBook() {
   const totals = bookTotals();
 
   return (
@@ -18,7 +19,7 @@ export default function PortfolioPage() {
         <div className="tile">
           <div className="k">Book value <HideToggle /></div>
           <div className="v amt">{usd0(book.total)}</div>
-          <div className="d fine">Chase, 15 minutes delayed</div>
+          <div className="d fine">Sample book, invented figures</div>
         </div>
         <div className="tile">
           <div className="k">Today</div>
@@ -49,4 +50,13 @@ export default function PortfolioPage() {
       </div>
     </>
   );
+}
+
+export const metadata = { title: "Portfolio" };
+
+/** Your imported holdings when there are any, the sample book when you ask
+ *  for it, and an import card otherwise. Which one shows is decided in the
+ *  browser, because that is the only place the holdings exist. */
+export default function PortfolioPage() {
+  return <PortfolioHome sample={<SampleBook />} />;
 }

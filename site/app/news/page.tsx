@@ -1,4 +1,5 @@
 import Link from "next/link";
+import NewsFeed from "@/components/news/NewsFeed";
 import { TagList } from "@/components/Tag";
 import { book } from "@/lib/data";
 
@@ -15,12 +16,22 @@ export default async function NewsPage({
   const active = book.convictions.some((c) => c.id === conviction) ? conviction : undefined;
   const items = active ? book.news.filter((a) => a.convictions.includes(active)) : book.news;
 
+  const fallback = [...new Set(book.positions.map((p) => p.ticker))];
+
   return (
+    <>
+    <NewsFeed fallback={fallback} />
     <section className="pane">
       <header>
-        <h2>Reading list</h2>
-        <span className="hint">past 7 days · bylines and correction policies only</span>
+        <h2>Sample reading list</h2>
+        <span className="pill">sample</span>
       </header>
+      <div className="pad-b">
+        <p className="fine">
+          The curated list the section is designed around, tagged by conviction. These stories are
+          invented for the prototype and link to publication home pages.
+        </p>
+      </div>
 
       <div className="pad">
         <nav className="filters" aria-label="Filter by conviction">
@@ -63,5 +74,6 @@ export default async function NewsPage({
         ))
       )}
     </section>
+    </>
   );
 }
