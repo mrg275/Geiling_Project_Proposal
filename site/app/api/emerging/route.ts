@@ -23,6 +23,7 @@ export async function GET(request: Request) {
       { headers: { "Cache-Control": "public, max-age=3600, stale-while-revalidate=43200" } },
     );
   } catch (error) {
+    console.error(`emerging: ${domain.id}:`, error instanceof Error ? error.message : error);
     // 200 with the failure stated, not a 5xx: the page shows the message in
     // place of the list, and an upstream outage is not this app's error.
     return Response.json(
@@ -30,7 +31,7 @@ export async function GET(request: Request) {
         domain: domain.id,
         source: "arXiv",
         papers: null,
-        error: `arXiv could not be reached: ${error instanceof Error ? error.message : "unknown error"}`,
+        error: "arXiv could not be reached right now. Reload in a minute.",
       },
       { headers: { "Cache-Control": "no-store" } },
     );
