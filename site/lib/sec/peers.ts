@@ -83,11 +83,21 @@ const MAX_PEERS = 3;
  *  eight-megabyte JSON documents are being parsed at the same moment. */
 const CONCURRENCY = 3;
 
-/** EDGAR's listing is paged. 100 is the largest page it serves, and twelve
- *  pages covers every SIC code tried — the deepest, national commercial
- *  banks, is 1,057 filers. Past that the count printed is a floor and says so. */
+/** EDGAR's listing is paged, 100 to a page, and each page has to be asked for
+ *  before the next one's link is known — so this is sequential and it is the
+ *  slow half of a cold read, not the company-facts documents. National
+ *  commercial banks run to 1,057 filers: at twelve pages JPM's comps took
+ *  55.8s even after the peer count came down, which is inside a hair of the
+ *  60s a function gets.
+ *
+ *  Four pages. The listing is alphabetical, so a deep code gets its first 400
+ *  filers rather than all of them, and the ranking then picks the largest
+ *  tickered names out of that — real peers, chosen from a smaller pool. When
+ *  it truncates, `partial` is set and the page prints "at least 400 filers"
+ *  instead of a total it does not have. A floor that says it is a floor is
+ *  honest; a number that waits a minute to be exact is not worth it. */
 const PAGE = 100;
-const MAX_PAGES = 12;
+const MAX_PAGES = 4;
 
 /** Candidates kept in the per-SIC cache entry. More than `MAX_PEERS` because
  *  the entry is shared by every registrant under the code: the industry's
