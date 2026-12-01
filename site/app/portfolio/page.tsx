@@ -5,6 +5,7 @@ import HoldingsTable from "@/components/portfolio/HoldingsTable";
 import PerformanceChart from "@/components/PerformanceChart";
 import TodaysRead from "@/components/portfolio/TodaysRead";
 import YourData from "@/components/portfolio/YourData";
+import NotionSync from "@/components/portfolio/NotionSync";
 import { book } from "@/lib/data";
 import { direction, dollars, pct, usd0 } from "@/lib/format";
 import { bookTotals } from "@/lib/portfolio";
@@ -67,6 +68,7 @@ export default function PortfolioPage() {
     <>
       <PortfolioHome sample={<SampleBook />} />
       <YourData />
+      <NotionSync />
     </>
   );
 }
