@@ -1242,3 +1242,53 @@ html[data-hide="1"] .amt { filter: blur(9px); user-select: none; }
    the alternative is a horizontal scrollbar across the whole page to keep one
    citation on one line. */
 .cite { overflow-wrap: anywhere; }
+
+/* --- debates --- */
+
+/* The standing line sits directly above the pull bar, so it gives up its own
+   bottom padding rather than stacking two gaps against it. */
+.pad.debhead { padding-bottom: 0; }
+
+/* One debate. `.art` already supplies the rule above it and the padding; what
+   is left is the two sides and the test underneath them. */
+.deb h3 { margin-bottom: 9px; }
+
+.debsides {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin: 11px 0 0;
+}
+/* Side by side only where both columns still hold a sentence. Below this they
+   stack, which is also the 390px case. */
+@media (min-width: 620px) {
+  .debsides { grid-template-columns: 1fr 1fr; }
+}
+
+.debside { border-left: 2px solid var(--line2); padding-left: 12px; min-width: 0; }
+/* The only colour on this tab, and it is carrying data rather than decorating:
+   which side of the argument you are reading. Two of the three data hues; a
+   debate has two sides, so there is no call for a third. */
+.debside.one { border-left-color: var(--k1); }
+.debside.other { border-left-color: var(--k2); }
+.debside .lbl,
+.debsettle .lbl {
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.debside .lbl { display: block; margin: 0 0 4px; }
+.debside p:not(.lbl) { margin: 0; color: var(--ink2); font-size: 13.5px; }
+
+/* The test the argument would be settled by, set apart from the two cases
+   because it is the only line a reader can act on. */
+.debsettle {
+  margin: 13px 0 0;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  color: var(--ink2);
+  font-size: 13.5px;
+}
+.debsettle .lbl { margin-right: 7px; }
+
+.debsrc { margin: 8px 0 0; overflow-wrap: anywhere; }
