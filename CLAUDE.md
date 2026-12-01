@@ -64,8 +64,13 @@ A typecheck failure pointing into `.next/types/` is this, not your change.
   `gpt-6.1-sol`.
 - `CACHE_DIR` — where the read-through cache writes. `.cache` locally,
   `/tmp/conviction-cache` on Vercel; `off` for memory-only.
-- `AI_DAILY_CALL_LIMIT` — server-side ceiling on model calls, defaults to 25. Read
-  in code but **not listed in `.env.example`**; add it there if you touch that file.
+- `AI_DAILY_CALL_LIMIT` / `AI_DAILY_USD_LIMIT` — the two server-side ceilings on a
+  day's model spend, whichever binds first; 25 calls and a dollar figure derived
+  from it at the worst observed call (~$6.25). Both now listed in `.env.example`.
+  **Neither is a hard cap**: the counter is per serving instance and lives in
+  `CACHE_DIR`, which is `/tmp` on Vercel, so a cold start resets it. The only
+  limit that cannot be exceeded is a project spend limit in OpenAI's dashboard.
+  Say "about $6 a day per instance, best-effort", never "capped at $6".
 - `DESIGN_LAB` — unset, the ten concept pages under `/design-lab` return 404. Set
   to `on` to serve them. The gate is `app/design-lab/layout.tsx`, read at build
   time, so flipping it on Vercel needs a redeploy. A `.vercelignore` cannot do
