@@ -4,6 +4,7 @@ import Flagged from "@/components/portfolio/Flagged";
 import HoldingsTable from "@/components/portfolio/HoldingsTable";
 import PerformanceChart from "@/components/PerformanceChart";
 import TodaysRead from "@/components/portfolio/TodaysRead";
+import YourData from "@/components/portfolio/YourData";
 import { book } from "@/lib/data";
 import { direction, dollars, pct, usd0 } from "@/lib/format";
 import { bookTotals } from "@/lib/portfolio";
@@ -56,7 +57,16 @@ export const metadata = { title: "Portfolio" };
 
 /** Your imported holdings when there are any, the sample book when you ask
  *  for it, and an import card otherwise. Which one shows is decided in the
- *  browser, because that is the only place the holdings exist. */
+ *  browser, because that is the only place the holdings exist.
+ *
+ *  Backup and restore sit under all three. This is the page that already takes
+ *  a book *in*, so it is where someone looks for how to get one out, and it
+ *  saves a sixth item on a nav that is deliberately five. */
 export default function PortfolioPage() {
-  return <PortfolioHome sample={<SampleBook />} />;
+  return (
+    <>
+      <PortfolioHome sample={<SampleBook />} />
+      <YourData />
+    </>
+  );
 }
