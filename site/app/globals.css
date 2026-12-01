@@ -805,7 +805,10 @@ textarea::placeholder { color: var(--faint); }
 .tabs2 a[aria-current="page"] { background: var(--surf2); color: var(--ink); font-weight: 500; }
 
 .filters { display: flex; gap: 7px; flex-wrap: wrap; }
-.filters a {
+.filters a,
+.filters button {
+  font: inherit;
+  cursor: pointer;
   background: none;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -814,8 +817,10 @@ textarea::placeholder { color: var(--faint); }
   padding: 5px 12px;
   text-decoration: none;
 }
-.filters a:hover { color: var(--ink); border-color: var(--line2); text-decoration: none; }
-.filters a[aria-current="page"] {
+.filters a:hover,
+.filters button:hover { color: var(--ink); border-color: var(--line2); text-decoration: none; }
+.filters a[aria-current="page"],
+.filters button[aria-pressed="true"] {
   background: var(--surf3);
   border-color: var(--line2);
   color: var(--ink);
