@@ -242,7 +242,7 @@ export default function ArticleFeed() {
                 <span className="fine">
                   {state.kind === "pulling"
                     ? "One model call with web search; this takes a few seconds."
-                    : "~$0.03, once a day per category"}
+                    : "~$0.08, once a day per category"}
                 </span>
               </div>
             )}

@@ -133,6 +133,9 @@ export async function articlesFor(label: string, focus: string): Promise<Article
   const hit = await cache.get<ArticlesResult>(key);
   if (hit) return hit;
 
+  // A measured pull came to $0.070 in tokens; the hosted search is billed on
+  // top of that at $10 per 1,000 calls, so the button says ~$0.08 rather than
+  // the token figure this result carries.
   const answer = await ask({
     instructions: INSTRUCTIONS,
     input: promptFor(label, focus),
