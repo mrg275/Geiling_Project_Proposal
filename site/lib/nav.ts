@@ -28,9 +28,8 @@ export const NAV: NavItem[] = [
     href: "/portfolio",
     label: "Portfolio",
     key: "2",
+    ready: true,
     icon: "M3 13h3v-3H3v3zm0-5h3V3H3v5zm5 5h5V8H8v5zm0-7h5V3H8v3z",
-    soon:
-      "Positions, the day's P&L, exposure per conviction and the correlation inside a sleeve. It needs a brokerage connection: every figure behind it is still invented.",
   },
   {
     href: "/convictions",
