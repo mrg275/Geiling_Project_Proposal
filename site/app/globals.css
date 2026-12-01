@@ -1353,3 +1353,94 @@ html[data-hide="1"] .amt { filter: blur(9px); user-select: none; }
    ticker they typed. */
 .comps tr.me td { background: var(--surf2); box-shadow: inset 2px 0 0 var(--line2); }
 .comps tr.me .tk { font-weight: 600; }
+/* --- notion sync --- */
+/* The panel under Your data. Near-greyscale like the rest: the three data hues
+   are spent on convictions and chart series, and a found/missing marker is
+   chrome, not data. So "needs attention" borrows --warn-ink, which is what
+   .imp-err already means on this page, and everything else is ink and line. */
+
+/* The token row. A password input, which the global rule does not cover —
+   it styles text and search only — so it is restated here rather than by
+   widening that selector. */
+.ns-key { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
+.ns-key input[type="password"] {
+  flex: 1 1 260px;
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  background: var(--surf2);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 11px 13px;
+  line-height: 1.55;
+}
+.ns-key input[type="password"]::placeholder { font-family: var(--sans); letter-spacing: 0; color: var(--faint); }
+.ns-key input[type="password"]:disabled { color: var(--faint); }
+/* Enough of the secret to recognise, not enough to use. */
+.ns-mask {
+  flex: 1 1 200px;
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--ink2);
+  background: var(--surf2);
+  border-radius: 9px;
+  padding: 11px 13px;
+  overflow-wrap: anywhere;
+}
+.ns-note { margin-top: 10px; }
+.ns-acts { margin-top: 16px; }
+
+/* Setup, folded away: four steps, needed once. */
+.ns-setup { margin-top: 14px; }
+.ns-setup > summary { cursor: pointer; color: var(--accent); }
+.ns-setup > summary:hover { color: var(--accent2); }
+.ns-setup ol.take { margin-top: 10px; }
+.ns-setup p { margin-top: 10px; }
+
+/* Progress. A bar and a sentence: a sync of a few hundred records runs for
+   minutes, and a panel that only said "Pushing…" would look stuck. */
+.ns-prog { margin-top: 14px; padding: 11px 13px; background: var(--surf2); border-radius: 8px; }
+.ns-prog p { margin: 0; }
+.ns-step {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink2);
+  overflow-wrap: anywhere;
+}
+.ns-bar { height: 3px; background: var(--surf3); border-radius: 3px; overflow: hidden; margin: 9px 0 7px; }
+.ns-bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width 140ms ease; }
+
+/* The result blocks reuse .counter, which already means "chrome around prose
+   with a neutral keyline". */
+.ns-res { margin-top: 16px; }
+.ns-rows { margin-top: 10px; grid-template-columns: 160px minmax(0, 1fr); }
+.ns-bad { color: var(--warn-ink); }
+
+/* The five databases, found or not. The marker is a word, not a colour: a
+   dot alone fails for anyone who cannot separate the two hues. */
+.ns-db { list-style: none; margin: 10px 0 0; padding: 0; }
+.ns-db li {
+  padding: 7px 0;
+  font-size: 13.5px;
+  color: var(--ink2);
+  border-top: 1px solid var(--line);
+}
+.ns-db li:first-child { border-top: 0; }
+.ns-db li.ns-no > span:first-child { color: var(--warn-ink); }
+.ns-db li.ns-no .co { color: var(--warn-ink); }
+
+.ns-group + .ns-group { margin-top: 12px; }
+.ns-group > .lbl { margin-top: 10px; }
+
+@media (max-width: 560px) {
+  /* 390px: the token row and the three actions stack, and the mask has to be
+     able to break mid-string or it pushes the panel wider than the screen. */
+  .ns-key { gap: 8px; }
+  .ns-key input[type="password"],
+  .ns-mask { flex: 1 1 100%; }
+  .ns-rows { grid-template-columns: 1fr; }
+  .ns-acts .btn { flex: 1 1 auto; text-align: center; }
+}
