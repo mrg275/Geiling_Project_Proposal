@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { book } from "@/lib/data";
 import { direction, pct } from "@/lib/format";
+import { fetchQuotes, type QuoteRow } from "@/lib/local/prices";
 import { positionsByValue } from "@/lib/portfolio";
 
 interface Hit {
@@ -19,6 +20,20 @@ interface Hit {
  *  says rather than printing the ticker twice. */
 const UNNAMED = "Fund or ETF share class";
 
+/** A row's day move, from the same quote route and selector the header beside
+ *  it reads. No quote, no number: the book's own dayPct is a sample figure and
+ *  printed here it contradicted the live move in the header. */
+function DayMove({ row }: { row: QuoteRow | undefined }) {
+  const q = row?.quote;
+  if (!q) return null;
+  return (
+    <span className={direction(q.dayPct)}>
+      {pct(q.dayPct)}
+      {q.provenance.source === "sample" && <span className="dtag">sample</span>}
+    </span>
+  );
+}
+
 /** Search over every EDGAR registrant with a ticker — 10,400 names, not the
  *  eleven in the book. With an empty box it shows the positions, because that
  *  is what you want nine visits out of ten. */
@@ -31,6 +46,7 @@ export default function SecuritySearch({ selected }: { selected?: string }) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const seq = useRef(0);
+  const [quotes, setQuotes] = useState<Record<string, QuoteRow> | null>(null);
 
   useEffect(() => {
     const q = query.trim();
@@ -69,6 +85,20 @@ export default function SecuritySearch({ selected }: { selected?: string }) {
   }, [query]);
 
   const positions = positionsByValue();
+  const tickers = positions.map((p) => p.ticker).join(",");
+
+  // One request for every listed position. A failure leaves the rows without a
+  // move rather than falling back to the sample one.
+  useEffect(() => {
+    let live = true;
+    fetchQuotes(tickers.split(",")).then(
+      (q) => live && setQuotes(q),
+      () => live && setQuotes({}),
+    );
+    return () => {
+      live = false;
+    };
+  }, [tickers]);
 
   return (
     <section className="pane">
@@ -120,7 +150,7 @@ export default function SecuritySearch({ selected }: { selected?: string }) {
             >
               <div className="m2" style={{ marginBottom: 4 }}>
                 <span className="tk">{p.ticker}</span>
-                <span className={direction(p.dayPct)}>{pct(p.dayPct)}</span>
+                <DayMove row={quotes?.[p.ticker]} />
               </div>
               <div className="t" style={{ fontWeight: 400, margin: 0 }}>
                 {p.name}
@@ -144,7 +174,7 @@ export default function SecuritySearch({ selected }: { selected?: string }) {
                 >
                   <div className="m2" style={{ marginBottom: 4 }}>
                     <span className="tk">{hit.ticker}</span>
-                    {held && <span className={direction(held.dayPct)}>{pct(held.dayPct)}</span>}
+                    {held && <DayMove row={quotes?.[held.ticker]} />}
                   </div>
                   <div className="t" style={{ fontWeight: 400, margin: 0 }}>
                     {hit.name || <span className="fine">{UNNAMED}</span>}
