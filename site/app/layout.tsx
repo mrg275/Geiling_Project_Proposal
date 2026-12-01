@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Mono, DM_Sans } from "next/font/google";
 import Link from "next/link";
+import BookProvenance from "@/components/BookProvenance";
 import Nav from "@/components/Nav";
 import SectionGate from "@/components/SectionGate";
 import TopBar from "@/components/TopBar";
@@ -70,8 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <p className="foot">
               Sample data unless a line on the page says otherwise — the securities pages name
               their source under every figure, and a <span className="dtag">sample</span> tag
-              marks any figure invented for this build. No brokerage is connected, so every figure
-              about the book itself, including the sample dated {book.asOf}, is invented. Article
+              marks any figure invented for this build. <BookProvenance asOf={book.asOf} /> Article
               and research links point at publication home pages, not at the invented stories.
             </p>
           </div>
