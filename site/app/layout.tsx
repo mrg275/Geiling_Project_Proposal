@@ -66,7 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <SectionGate>{children}</SectionGate>
             </div>
             <p className="foot">
-              Sample data unless a line on the page says otherwise ? the securities pages name
+              Sample data unless a line on the page says otherwise — the securities pages name
               their source under every figure, and a <span className="dtag">sample</span> tag
               marks any figure invented for this build. No brokerage is connected, so every figure
               about the book itself, including the sample dated {book.asOf}, is invented. Article

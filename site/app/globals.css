@@ -1,7 +1,7 @@
 /* ===========================================================================
    Design system.
    One stylesheet, three sections: tokens, base, components. Every colour is a
-   token defined three times ? once on :root for the dark default, once under
+   token defined three times — once on :root for the dark default, once under
    prefers-color-scheme:light for the OS setting, once under [data-theme] for
    the in-page switch, which has to win either way.
    Colour is spent on data, not on chrome: the interface is near-greyscale and
