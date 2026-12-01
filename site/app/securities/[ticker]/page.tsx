@@ -293,26 +293,32 @@ export default async function SecurityPage({
           {/* Filings is the only section drawn from a source. The other four
               take the dagger, and the legend below says what it means — so a
               reader learns the convention once and reads it everywhere. */}
-          <TabStrip label="Research sections" active={active}>
-            {SECTIONS.map((s) => (
-              <Link
-                key={s.id}
-                href={`/securities/${symbol}?section=${s.id}`}
-                aria-current={s.id === active ? "page" : undefined}
-                scroll={false}
-              >
-                {s.label}
-                {s.id !== "filings" && (
-                  <>
-                    <span className="dag" aria-hidden="true">
-                      {" †"}
-                    </span>
-                    <span className="sr"> — not yet determined, sample content</span>
-                  </>
-                )}
-              </Link>
-            ))}
-          </TabStrip>
+          {SECTIONS.length === 1 ? (
+            <header>
+              <h2>{SECTIONS[0].label}</h2>
+            </header>
+          ) : (
+            <TabStrip label="Research sections" active={active}>
+              {SECTIONS.map((s) => (
+                <Link
+                  key={s.id}
+                  href={`/securities/${symbol}?section=${s.id}`}
+                  aria-current={s.id === active ? "page" : undefined}
+                  scroll={false}
+                >
+                  {s.label}
+                  {s.id !== "filings" && (
+                    <>
+                      <span className="dag" aria-hidden="true">
+                        {" †"}
+                      </span>
+                      <span className="sr"> — not yet determined, sample content</span>
+                    </>
+                  )}
+                </Link>
+              ))}
+            </TabStrip>
+          )}
 
           {active === "filings" ? (
             !registrant ? (

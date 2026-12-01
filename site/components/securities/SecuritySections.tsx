@@ -1,17 +1,20 @@
 import { book } from "@/lib/data";
+import { SHOW_SAMPLE_SECTIONS } from "@/lib/flags";
 import { pct } from "@/lib/format";
 import DebatesChat from "./DebatesChat";
 import type { Security } from "@/lib/types";
 
 export type SectionId = "valuation" | "comps" | "targets" | "filings" | "debates";
 
-export const SECTIONS: { id: SectionId; label: string }[] = [
+const ALL_SECTIONS: { id: SectionId; label: string }[] = [
   { id: "valuation", label: "Valuation" },
   { id: "comps", label: "Comps" },
   { id: "targets", label: "Targets" },
   { id: "filings", label: "Filings" },
   { id: "debates", label: "Debates" },
 ];
+
+export const SECTIONS = ALL_SECTIONS.filter((s) => SHOW_SAMPLE_SECTIONS || s.id === "filings");
 
 const edgar = (ticker: string, kind: string) =>
   `https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${ticker}&type=${

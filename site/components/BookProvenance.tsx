@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SHOW_SAMPLE_SECTIONS } from "@/lib/flags";
 import { HOLDINGS_EVENT, loadBook, sampleChosen } from "@/lib/local/holdings";
 
 /** The footer: the provenance legend, then one line on where the book comes
@@ -23,7 +24,14 @@ export default function BookProvenance({ asOf }: { asOf: string }) {
 
   const legend = (
     <>
-      <b>Det.</b> source · <b>sample</b> invented for this build · <b>†</b> not yet determined.{" "}
+      <b>Det.</b> source · <b>sample</b> invented for this build
+      {SHOW_SAMPLE_SECTIONS && (
+        <>
+          {" "}
+          · <b>†</b> not yet determined
+        </>
+      )}
+      .{" "}
     </>
   );
   if (imported) {
