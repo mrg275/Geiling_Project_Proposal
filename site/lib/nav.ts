@@ -42,9 +42,8 @@ export const NAV: NavItem[] = [
     href: "/news",
     label: "News",
     key: "4",
+    ready: true,
     icon: "M2 3h9v10H3.5A1.5 1.5 0 0 1 2 11.5V3zm10 2h2v6.5a1.5 1.5 0 0 1-1.5 1.5H12V5zM3.5 5h6v1.5h-6V5zm0 3h6v1h-6V8zm0 2.5h4v1h-4v-1z",
-    soon:
-      "Articles filtered by which conviction they bear on rather than by ticker, with the reason they matter stated. Needs a news source, and the convictions real first.",
   },
   {
     href: "/emerging",
