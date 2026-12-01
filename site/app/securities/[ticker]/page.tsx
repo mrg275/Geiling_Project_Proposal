@@ -1,3 +1,4 @@
+import TabStrip from "@/components/TabStrip";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import BusinessModel from "@/components/securities/BusinessModel";
@@ -186,7 +187,7 @@ export default async function SecurityPage({
         : "no price source connected";
 
   return (
-    <div className="md">
+    <div className="md sel">
       <SecuritySearch selected={symbol} />
 
       <div className="grid">
@@ -292,7 +293,7 @@ export default async function SecurityPage({
           {/* Filings is the only section drawn from a source. The other four
               take the dagger, and the legend below says what it means — so a
               reader learns the convention once and reads it everywhere. */}
-          <nav className="tabs2" aria-label="Research sections">
+          <TabStrip label="Research sections" active={active}>
             {SECTIONS.map((s) => (
               <Link
                 key={s.id}
@@ -311,7 +312,7 @@ export default async function SecurityPage({
                 )}
               </Link>
             ))}
-          </nav>
+          </TabStrip>
 
           {active === "filings" ? (
             profileError ? (

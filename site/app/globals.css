@@ -1018,3 +1018,51 @@ html[data-hide="1"] .amt { filter: blur(9px); user-select: none; }
 .seed-actions { display: flex; gap: 8px; margin-top: 6px; align-items: center; }
 .seed-form { display: grid; gap: 6px; margin-top: 12px; }
 .seed-form input { font: inherit; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--surf); color: var(--ink); min-width: 0; }
+
+/* ---- G: mobile fixes ----------------------------------------------------- */
+
+/* UI-2, UI-8: a row that scrolls sideways fades at the edge that has more,
+   so a clipped "CONVIC…" reads as "scroll for more", not as a broken label.
+   useEdgeHints sets data-more only while the row overflows. */
+.nav[data-more],
+.tabs2[data-more] { --fade: 36px; }
+.nav[data-more="right"],
+.tabs2[data-more="right"] {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent);
+          mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent);
+}
+.nav[data-more="left"],
+.tabs2[data-more="left"] {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - var(--fade)), transparent);
+          mask-image: linear-gradient(to left, #000 calc(100% - var(--fade)), transparent);
+}
+.nav[data-more="both"],
+.tabs2[data-more="both"] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+          mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+}
+@media (max-width: 860px) {
+  .nav, .tabs2 { scroll-snap-type: x proximity; scroll-padding-inline: 12px; }
+  .nav a, .tabs2 a { scroll-snap-align: start; }
+}
+
+/* UI-7: the section title shows in full at phone width instead of being
+   dropped or cut to "Secu…". It takes its own line above the search. */
+@media (max-width: 620px) {
+  .bar { flex-wrap: wrap; row-gap: 8px; }
+  .page {
+    display: block;
+    flex: 1 0 100%;
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
+  }
+  .bar .kbtn { flex: 1 1 0; min-width: 0; }
+}
+
+/* UI-3: on a security page below the two-column breakpoint, the security
+   comes first and the search list follows it, instead of a screen of tickers
+   before the thing that was asked for. */
+@media (max-width: 1039px) {
+  .md.sel > .grid { order: -1; }
+}
