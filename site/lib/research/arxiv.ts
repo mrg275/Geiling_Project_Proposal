@@ -79,6 +79,79 @@ const decode = (s: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
+/** Symbols for the TeX macros that turn up in abstracts. Anything not listed
+ *  is dropped and its braced argument kept, so an unknown macro costs a word
+ *  of formatting, never a backslash on the page. */
+const MACROS: Record<string, string> = {
+  alpha: "α", beta: "β", gamma: "γ", delta: "δ", Delta: "Δ", epsilon: "ε", varepsilon: "ε",
+  eta: "η", theta: "θ", kappa: "κ", lambda: "λ", mu: "µ", nu: "ν", pi: "π", rho: "ρ",
+  sigma: "σ", Sigma: "Σ", tau: "τ", phi: "φ", varphi: "φ", chi: "χ", psi: "ψ", omega: "ω", Omega: "Ω",
+  times: "×", cdot: "·", pm: "±", mp: "∓", div: "÷", sim: "~", approx: "≈", simeq: "≃",
+  propto: "∝", le: "≤", leq: "≤", ge: "≥", geq: "≥", ll: "≪", gg: "≫", ne: "≠", neq: "≠",
+  to: "→", rightarrow: "→", leftarrow: "←", Rightarrow: "⇒", leftrightarrow: "↔",
+  uparrow: "↑", downarrow: "↓", infty: "∞", partial: "∂", nabla: "∇", sqrt: "√", sum: "∑",
+  log: "log", ln: "ln", exp: "exp", max: "max", min: "min",
+  ldots: "…", dots: "…", cdots: "⋯", textendash: "–", textemdash: "—", degree: "°", circ: "°",
+  textasciitilde: "~", textbackslash: "", ensuremath: "", quad: " ", qquad: " ",
+};
+const ACCENTS: Record<string, string> = { "'": "\u0301", "`": "\u0300", "^": "\u0302", '"': "\u0308", "~": "\u0303", c: "\u0327", v: "\u030C" };
+
+const SPECIALS = "&%$#_{}";
+
+const fromCode = (code: string) => {
+  const hex = /^(?:x|0x|U\+|u)/i.test(code);
+  const n = parseInt(code.replace(/^(?:x|0x|U\+|u)/i, ""), hex ? 16 : 10);
+  return Number.isFinite(n) && n > 31 && n <= 0x10ffff ? String.fromCodePoint(n) : "";
+};
+
+/** arXiv returns abstracts as their authors typed them, TeX and all: an en dash
+ *  arrives as `\unicode{x2013}`, a micron as `$\mu$m`. Turn the common cases
+ *  into the characters they stand for and strip the rest, so the page never
+ *  prints markup. Plain text in, plain text out; nothing here renders HTML. */
+export function detex(input: string): string {
+  let s = input
+    // \unicode{x2013}, \unicode{8211}, \unicode[...]{x2013}
+    .replace(/\\unicode(?:\[[^\]]*\])?\{\s*([^}\s]+)\s*\}/g, (_, c: string) => fromCode(c))
+    // a bare \u2013 escape
+    .replace(/\\u([0-9a-fA-F]{4})/g, (_, c: string) => fromCode(`x${c}`))
+    // accents: \'e, \'{e}, \"{o}, \c{c}
+    .replace(/\\(['`^"~])\s*\{?([A-Za-z])\}?|\\([cv])\{([A-Za-z])\}/g, (m, a, ch, b, ch2) => {
+      const mark = ACCENTS[(a ?? b) as string];
+      return mark ? (((ch ?? ch2) as string) + mark).normalize("NFC") : m;
+    })
+    // escaped specials are set aside so the passes below leave them alone
+    .replace(/\\([&%$#_{}])/g, (_, c: string) => String.fromCharCode(0xe000 + SPECIALS.indexOf(c)))
+    // TeX dashes and quotes
+    .replace(/---/g, "—")
+    .replace(/--/g, "–")
+    .replace(/``|''/g, '"')
+    // a tie is a space
+    .replace(/(?<!\\)~/g, " ");
+
+  // Inline math: drop the delimiters, keep the content for the passes below.
+  // A marker closes each span, so `$\mu$m` ends the macro at "mu" instead of
+  // reading a macro called "mum".
+  s = s.replace(/\$\$?([^$]*)\$\$?/g, "$1\ue010").replace(/\\\(([\s\S]*?)\\\)/g, "$1\ue010");
+
+  s = s
+    // formatting commands keep their argument
+    .replace(/\\(?:text(?:bf|it|tt|rm|sf|sc|normal)?|math(?:rm|bf|it|cal|sf|tt|bb|frak)?|emph|bm|boldsymbol|operatorname|mbox|textsuperscript|textsubscript)\s*\{([^{}]*)\}/g, "$1")
+    .replace(/\\(?:d|t)?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, "$1/$2")
+    // known macros become symbols; unknown ones are dropped
+    .replace(/\\([A-Za-z]+)\*?/g, (_, name: string) => MACROS[name] ?? "")
+    // line breaks and stray spacing commands
+    .replace(/\\[,;:! ]/g, " ")
+    .replace(/\\\\/g, " ")
+    // super- and subscripts: x^{2} -> x^2, x_{i} -> x_i
+    .replace(/([\^_])\{([^{}]*)\}/g, "$1$2")
+    // grouping braces carry no meaning once the commands are gone
+    .replace(/[{}]/g, "")
+    .replace(/\ue010/g, "")
+    .replace(/[\ue000-\ue006]/g, (c) => SPECIALS[c.charCodeAt(0) - 0xe000]);
+
+  return s.replace(/\s+/g, " ").replace(/\s+([,.;:)])/g, "$1").trim();
+}
+
 const tag = (xml: string, name: string) => {
   const m = xml.match(new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`));
   return m ? decode(m[1]) : "";
@@ -95,8 +168,8 @@ export function parseAtom(xml: string): Paper[] {
       const category = e.match(/<arxiv:primary_category[^>]*term="([^"]+)"/)?.[1] ?? null;
       return {
         url,
-        title: tag(e, "title"),
-        summary: tag(e, "summary").slice(0, 360),
+        title: detex(tag(e, "title")),
+        summary: detex(tag(e, "summary")).slice(0, 360),
         authors,
         published: tag(e, "published"),
         category,
@@ -124,7 +197,7 @@ function politely<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 export async function papersFor(domain: Domain, max = 8): Promise<Paper[]> {
-  return cached(`arxiv:v1:${domain.id}:${max}`, 12 * HOUR, () =>
+  return cached(`arxiv:v2:${domain.id}:${max}`, 12 * HOUR, () =>
     politely(async () => {
       const params = new URLSearchParams({
         search_query: domain.query,
