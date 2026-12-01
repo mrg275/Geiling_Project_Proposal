@@ -39,7 +39,8 @@ export const viewport: Viewport = {
 /** Runs before first paint so the page never flashes the wrong theme.
  *  Dark unless the viewer has chosen light here before. */
 const themeInit = `try{var t=localStorage.getItem("conviction-theme");
-document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark")}
+document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark");
+if(localStorage.getItem("conviction-hide")==="1")document.documentElement.setAttribute("data-hide","1")}
 catch(e){document.documentElement.setAttribute("data-theme","dark")}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="app">
           <aside className="rail">
             <Link className="brand" href="/">
+              <i className="mark" aria-hidden="true">C</i>
               <b>Conviction</b>
               <span>Personal investing</span>
             </Link>

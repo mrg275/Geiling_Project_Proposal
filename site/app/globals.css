@@ -956,3 +956,20 @@ details.tk-take[open] > summary { border-color: var(--line2); }
 }
 .kv .uncertain .v { color: var(--ink2); }
 .dag { color: var(--warn-ink); }
+
+/* Hide-amounts toggle: blur every dollar figure marked .amt. */
+html[data-hide="1"] .amt { filter: blur(9px); user-select: none; }
+.eye { background: none; border: 0; padding: 0 0 0 6px; color: var(--muted); cursor: pointer; vertical-align: -3px; min-width: 28px; min-height: 28px; }
+.eye:hover { color: var(--ink); }
+
+/* Brand mark */
+.brand .mark { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-bottom: 6px; border-radius: 5px; background: var(--ink); color: var(--surf); font-style: normal; font-size: 14px; font-weight: 600; letter-spacing: 0; }
+
+/* Seedlings */
+.seedlings { padding: 14px 16px 16px; border-top: 1px solid var(--line); }
+.seedlings .sh { font-size: 13px; text-transform: uppercase; letter-spacing: 0.14em; margin: 0 0 2px; color: var(--muted); font-weight: 500; }
+.seed { padding: 10px 0; border-bottom: 1px dotted var(--line); }
+.seed .t { font-size: 15px; }
+.seed-actions { display: flex; gap: 8px; margin-top: 6px; align-items: center; }
+.seed-form { display: grid; gap: 6px; margin-top: 12px; }
+.seed-form input { font: inherit; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--surf); color: var(--ink); min-width: 0; }

@@ -1,3 +1,4 @@
+import HideToggle from "@/components/portfolio/HideToggle";
 import Flagged from "@/components/portfolio/Flagged";
 import HoldingsTable from "@/components/portfolio/HoldingsTable";
 import PerformanceChart from "@/components/PerformanceChart";
@@ -15,23 +16,23 @@ export default function PortfolioPage() {
     <>
       <div className="tiles" style={{ marginBottom: 16 }}>
         <div className="tile">
-          <div className="k">Book value</div>
-          <div className="v">{usd0(book.total)}</div>
+          <div className="k">Book value <HideToggle /></div>
+          <div className="v amt">{usd0(book.total)}</div>
           <div className="d fine">Chase, 15 minutes delayed</div>
         </div>
         <div className="tile">
           <div className="k">Today</div>
-          <div className={`v ${direction(totals.day)}`}>{dollars(totals.day)}</div>
+          <div className={`v amt ${direction(totals.day)}`}>{dollars(totals.day)}</div>
           <div className={`d ${direction(totals.day)}`}>{pct(totals.dayPct)}</div>
         </div>
         <div className="tile">
           <div className="k">All time</div>
-          <div className={`v ${direction(totals.gain)}`}>{dollars(totals.gain)}</div>
+          <div className={`v amt ${direction(totals.gain)}`}>{dollars(totals.gain)}</div>
           <div className={`d ${direction(totals.gain)}`}>{pct(book.totalPct)}</div>
         </div>
         <div className="tile">
           <div className="k">Cash</div>
-          <div className="v">{usd0(book.cash)}</div>
+          <div className="v amt">{usd0(book.cash)}</div>
           <div className="d fine">{((book.cash / book.total) * 100).toFixed(1)}% of book</div>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { book } from "@/lib/data";
 import { keyVar } from "@/lib/keys";
+import Seedlings from "./Seedlings";
 
 export default function ConvictionList({ selectedId }: { selectedId?: string }) {
   return (
@@ -32,6 +33,7 @@ export default function ConvictionList({ selectedId }: { selectedId?: string }) 
           </div>
         </Link>
       ))}
+      <Seedlings />
     </section>
   );
 }
