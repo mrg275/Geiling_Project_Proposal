@@ -84,6 +84,36 @@ export interface AskResult {
   outputTokens: number;
   usd: number;
   at: string;
+  /** Every URL the hosted web search actually opened, in the order cited.
+   *
+   *  This is the difference between a model reporting the web and a model
+   *  remembering it. A caller that prints links can keep only the ones that
+   *  appear here and drop the rest, rather than publishing a plausible URL
+   *  that was never fetched and may not exist. Empty when no tool ran. */
+  citations: string[];
+}
+
+/** Pull `url_citation` annotations out of a Responses payload.
+ *
+ *  Defensive on purpose: the exact nesting has moved between SDK minors, and
+ *  the cost of guessing wrong here is silently returning no citations, which
+ *  would make every caller drop every article. */
+function citationsIn(response: unknown): string[] {
+  const urls: string[] = [];
+  const walk = (node: unknown): void => {
+    if (Array.isArray(node)) {
+      for (const child of node) walk(child);
+      return;
+    }
+    if (!node || typeof node !== "object") return;
+    const record = node as Record<string, unknown>;
+    if (record.type === "url_citation" && typeof record.url === "string") urls.push(record.url);
+    for (const value of Object.values(record)) {
+      if (value && typeof value === "object") walk(value);
+    }
+  };
+  walk((response as { output?: unknown })?.output);
+  return [...new Set(urls)];
 }
 
 /** One model call. Counts against the daily ceiling and logs its own cost. */
@@ -129,6 +159,7 @@ export async function ask(options: AskOptions): Promise<AskResult> {
     outputTokens,
     usd,
     at: new Date().toISOString(),
+    citations: citationsIn(response),
   };
 }
 

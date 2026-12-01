@@ -594,7 +594,19 @@ export const alpaca: MarketSource = {
     // Falling back to the snapshot keeps thinly traded symbols working, where
     // five-minute bars can be missing entirely.
     const price = open ? trade?.p : (lastClose ?? snap?.dailyBar?.c ?? trade?.p);
-    const prevClose = (open ? lastClose : priorClose) ?? snap?.prevDailyBar?.c;
+    // A day's move is measured from the *previous session's* close, in all three
+    // states this runs in:
+    //
+    //   open                -> days ends on today (in progress); prior = yesterday
+    //   closed, after 4pm   -> days ends on today (complete);    prior = yesterday
+    //   closed, before 9:30 -> days ends on yesterday;           prior = the day before
+    //
+    // so `priorClose` is the right denominator in every one. Taking `lastClose`
+    // while the session was open — which it used to do — measured the move from
+    // the latest five-minute bar of the same day, i.e. from the price itself:
+    // AAPL printed 351.3585 against a "previous close" of 351.31 for a day move
+    // of +0.01%, and every row on the site read 0.0% through the whole session.
+    const prevClose = priorClose ?? snap?.prevDailyBar?.c;
     if (!price || !prevClose) return null;
 
     const drift = trade && !open ? trade.p / price - 1 : 0;

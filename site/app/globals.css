@@ -827,6 +827,83 @@ textarea::placeholder { color: var(--faint); }
   font-weight: 500;
 }
 
+/* A labelled <select>. The native control is kept — it is the one picker that
+   is already keyboard- and screen-reader-correct on every phone — and only the
+   chrome around it is restyled. */
+.pick { display: inline-flex; align-items: center; gap: 8px; }
+.pick > span { font-size: 12.5px; color: var(--muted); }
+.pick select {
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--ink);
+  background: var(--surf2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 5px 10px;
+  max-width: 100%;
+  cursor: pointer;
+}
+.pick select:hover { border-color: var(--line2); }
+.pick select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Picker and pill filters on one line where there is room, stacked where
+   there is not. */
+.newsbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+@media (max-width: 620px) {
+  .newsbar { flex-direction: column; align-items: stretch; }
+  .pick select { width: 100%; }
+}
+
+/* Emerging tech: the category editor, the pull button and its price.
+   Nothing here is a new colour — the palette is spent on data, not chrome. */
+.pullbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.catfocus { margin-top: 8px; }
+
+.catedit {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surf2);
+}
+.catedit form { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.catedit .pick { flex: 0 1 auto; }
+.catedit .pick.grow { flex: 1 1 260px; }
+.catedit .pick input { font-size: 13px; padding: 7px 10px; border-radius: 8px; }
+
+.catlist { list-style: none; margin: 12px 0 0; padding: 0; }
+.catlist li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.catlist li b { color: var(--ink); font-weight: 500; }
+.catlist li > span { min-width: 0; }
+
+/* A button that has to read as part of a sentence. */
+.lnk {
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: underline;
+}
+.lnk:hover { color: var(--accent2); }
+
+@media (max-width: 620px) {
+  .catedit form { flex-direction: column; align-items: stretch; }
+  .catedit .pick { flex-direction: column; align-items: stretch; gap: 4px; }
+  .catedit .pick input { width: 100%; }
+  .pullbar { align-items: flex-start; flex-direction: column; gap: 8px; }
+}
+
 .art { padding: 16px 18px; border-top: 1px solid var(--line); }
 .art .src {
   display: flex;
@@ -1052,6 +1129,41 @@ html[data-hide="1"] .amt { filter: blur(9px); user-select: none; }
 @media (max-width: 860px) {
   .nav, .tabs2 { scroll-snap-type: x proximity; scroll-padding-inline: 12px; }
   .nav a, .tabs2 a { scroll-snap-align: start; }
+}
+
+/* At phone width five sections do not fit on one sideways row: Securities,
+   Portfolio and Convictions filled 390px and News and Emerging tech sat off
+   the end behind the edge fade, so two of the five surfaces were invisible
+   unless you thought to swipe the rail. Below 620px the rail stops being a
+   scrolling row and becomes a fixed five-column tab bar — icon over label,
+   no scroll, nothing hidden. */
+@media (max-width: 620px) {
+  .nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
+    overflow-x: visible;
+    scroll-snap-type: none;
+  }
+  .nav a {
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 5px;
+    padding: 8px 2px;
+    font-size: 10.5px;
+    line-height: 1.18;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .nav .ic { width: 17px; height: 17px; opacity: 0.9; }
+  /* The fade means "scroll for more"; this row has nowhere to scroll. */
+  .nav[data-more] {
+    -webkit-mask-image: none;
+            mask-image: none;
+  }
+  .navsoon { display: none; }
 }
 
 /* UI-7: the section title shows in full at phone width instead of being

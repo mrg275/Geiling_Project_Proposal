@@ -145,7 +145,19 @@ export default async function SecurityPage({
       .replace("AM", "am")
       .replace("PM", "pm");
 
+  // EDGAR lists one entry per ticker, not per venue, so a two-class filer
+  // reported "NYSE, NYSE" and Alphabet reported Nasdaq four times.
   const venues = [...new Set(profile?.exchanges ?? [])];
+
+  // What sits under the name: kind, industry, where it trades — each only when
+  // there is something to say, so the line never starts or ends on a separator.
+  const subtitle = [
+    fund ? "fund or ETF" : null,
+    profile?.industry ?? null,
+    venues.length > 0 ? venues.join(", ") : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   // An ETF is a fund whether or not EDGAR files it in the fund index: SPY is a
   // unit investment trust and sits in the *company* index, which had the page
@@ -188,16 +200,10 @@ export default async function SecurityPage({
       <div className="grid">
         <section className="pane">
           <header>
-            <h2>{identity.ticker}</h2>
-            <span className="hint">
-              {name || identity.ticker}
-              {fund ? " · fund or ETF" : ""}
-              {profile?.industry ? ` · ${profile.industry}` : ""}
-              {/* EDGAR lists one entry per ticker, not per venue, so a
-                  two-class filer reported "NYSE, NYSE" and Alphabet reported
-                  Nasdaq four times. */}
-              {venues.length > 0 ? ` · ${venues.join(", ")}` : ""}
-            </span>
+            {/* The top bar carries the ticker, so this leads with the name
+                instead of printing the symbol twice a hundred pixels apart. */}
+            <h2>{name || identity.ticker}</h2>
+            <span className="hint">{subtitle}</span>
           </header>
 
           {/* The catalogue label. Every field names the source that fixes it;

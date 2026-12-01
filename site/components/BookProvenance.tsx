@@ -24,11 +24,11 @@ export default function BookProvenance({ asOf }: { asOf: string }) {
 
   const legend = (
     <>
-      <b>Det.</b> source · <b>sample</b> invented for this build
+      Every figure prints the source that fixes it; a <b>sample</b> tag means the
+      figure was invented for this build
       {SHOW_SAMPLE_SECTIONS && (
         <>
-          {" "}
-          · <b>†</b> not yet determined
+          , and <b>†</b> marks a research section that is not yet determined
         </>
       )}
       .{" "}

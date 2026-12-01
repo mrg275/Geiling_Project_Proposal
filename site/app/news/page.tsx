@@ -1,72 +1,22 @@
-import Link from "next/link";
 import NewsFeed from "@/components/news/NewsFeed";
-import { TagList } from "@/components/Tag";
 import { book } from "@/lib/data";
 
 export const metadata = { title: "News" };
 
-/** The filter is a URL, not component state: a filtered reading list is worth
- *  linking to and worth going back to. */
-export default async function NewsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ conviction?: string }>;
-}) {
-  const { conviction } = await searchParams;
-  const active = book.convictions.some((c) => c.id === conviction) ? conviction : undefined;
-  const items = active ? book.news.filter((a) => a.convictions.includes(active)) : book.news;
-
+/** Real news for the book in this browser.
+ *
+ *  This page used to carry a second, invented "Reading list" under the live
+ *  feed — the same idea twice, the lower half made up, and 10,744px of page on
+ *  a desktop and 14,862px on a phone. The live feed covers it: Alpaca's
+ *  articles and EDGAR filings for the tickers you actually hold, filterable by
+ *  company. The sample half is gone rather than collapsed, because a reader
+ *  scrolling past a fold of real stories into invented ones has no way to tell
+ *  where the boundary was.
+ */
+export default function NewsPage() {
+  // With nothing imported the feed falls back to the sample book's tickers so
+  // the page still demonstrates itself — and says so, on screen.
   const fallback = [...new Set(book.positions.map((p) => p.ticker))];
 
-  return (
-    <>
-    <NewsFeed fallback={fallback} />
-    <section className="pane">
-      <header>
-        <h2>Reading list</h2>
-        <span className="pill">sample</span>
-      </header>
-      <div className="pad">
-        <nav className="filters" aria-label="Filter by conviction">
-          <Link href="/news" aria-current={active ? undefined : "page"}>
-            Everything
-          </Link>
-          {book.convictions.map((c) => (
-            <Link
-              key={c.id}
-              href={`/news?conviction=${c.id}`}
-              aria-current={active === c.id ? "page" : undefined}
-            >
-              {c.short}
-            </Link>
-          ))}
-        </nav>
-      </div>
-
-      {items.length === 0 ? (
-        <div className="art">
-          <p className="fine">Nothing this week touches that conviction.</p>
-        </div>
-      ) : (
-        items.map((a) => (
-          <article className="art" key={a.url + a.title}>
-            <div className="src">
-              <span>{a.source}</span>
-              <span>{a.when}</span>
-              <span>{a.readingTime}</span>
-              {a.deepDive && <span>deep dive</span>}
-            </div>
-            <h3>
-              <a href={a.url} target="_blank" rel="noopener noreferrer">
-                {a.title}
-              </a>
-            </h3>
-            <p className="why">{a.why}</p>
-            <TagList ids={a.convictions} wrap />
-          </article>
-        ))
-      )}
-    </section>
-    </>
-  );
+  return <NewsFeed fallback={fallback} />;
 }
