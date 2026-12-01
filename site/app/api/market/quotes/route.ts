@@ -36,7 +36,12 @@ export async function GET(request: Request) {
       const [quote, name] = await Promise.all([
         quoteFor(symbol).then(
           (q) => ({ quote: q, error: q ? null : "No price for this symbol." }),
-          (e: unknown) => ({ quote: null, error: e instanceof Error ? e.message : "Price source failed." }),
+          (e: unknown) => {
+            // The upstream message can name the provider, its endpoint or the
+            // request it refused. It goes to the server log, not the browser.
+            console.error(`quotes: ${symbol}:`, e instanceof Error ? e.message : e);
+            return { quote: null, error: "The price source is unavailable. Try again shortly." };
+          },
         ),
         resolve(symbol).then(
           (r) => (r?.name ? titleCase(r.name) : null),
