@@ -28,6 +28,17 @@ export interface UserConviction {
   added: string;
   /** The five pressure-test answers, in question order. */
   answers: string[];
+  /** The questions those answers go with.
+   *
+   *  Stored on the conviction rather than looked up, because they are written
+   *  against this particular claim and no longer exist anywhere else. Absent
+   *  on anything saved before the questions were generated; those fall back to
+   *  the standard five, which is what they were actually asked. The shape is
+   *  inlined rather than imported from lib/ai/pressure so this file keeps no
+   *  link to a server module. */
+  asked?: { label: string; question: string }[];
+  /** The strongest case against the claim, as the model put it at the time. */
+  challenge?: string;
   /** Tickers that express it. Need not be held. */
   tickers: string[];
   /** The seedling it grew from, if any. */

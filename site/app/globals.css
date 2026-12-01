@@ -904,6 +904,19 @@ textarea::placeholder { color: var(--faint); }
   .pullbar { align-items: flex-start; flex-direction: column; gap: 8px; }
 }
 
+/* The strongest argument the other way, above the questions it generated.
+   A neutral keyline, not a hue: the three data colours are spent on data, and
+   this is chrome around prose. The label does the work. */
+.counter {
+  margin-top: 12px;
+  padding: 11px 13px;
+  border-left: 2px solid var(--line2);
+  background: var(--surf2);
+  border-radius: 0 8px 8px 0;
+}
+.counter p { margin: 0; }
+.counter p + p { margin-top: 4px; font-size: 13.5px; line-height: 1.55; }
+
 .art { padding: 16px 18px; border-top: 1px solid var(--line); }
 .art .src {
   display: flex;

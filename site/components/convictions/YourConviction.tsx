@@ -11,7 +11,9 @@ import { HOLDINGS_EVENT, loadBook, type StoredBook } from "@/lib/local/holdings"
 import { describeSources, fetchHistory, fetchQuotes, mapLimited, type QuoteRow } from "@/lib/local/prices";
 import type { PriceHistory } from "@/lib/market/types";
 
-/** Labels for the five pressure-test answers, in question order. */
+/** Labels for the five standard pressure-test answers, in question order.
+ *  Only used for convictions saved before the questions were written against
+ *  the claim; anything saved since carries its own questions and labels. */
 const ANSWER_LABELS = ["Horizon", "Who pays", "Who keeps the margin", "If right, shows up as", "Falsified by"];
 
 /** Correlation is drawn for at most this many names: a matrix wider than that
@@ -139,10 +141,21 @@ export default function YourConviction({ id }: { id: string }) {
             {c.answers.map((a, i) =>
               a.trim() ? (
                 <div key={i} style={{ display: "contents" }}>
-                  <dt>{ANSWER_LABELS[i] ?? `Answer ${i + 1}`}</dt>
+                  {/* The question itself is the title, so the summary stays a
+                      list of short labels and the full wording is one hover
+                      away rather than lost. */}
+                  <dt title={c.asked?.[i]?.question ?? undefined}>
+                    {c.asked?.[i]?.label ?? ANSWER_LABELS[i] ?? `Answer ${i + 1}`}
+                  </dt>
                   <dd>{a}</dd>
                 </div>
               ) : null,
+            )}
+            {c.challenge && (
+              <>
+                <dt>The case against</dt>
+                <dd style={{ color: "var(--muted)" }}>{c.challenge}</dd>
+              </>
             )}
             <dt>Exposure</dt>
             <dd>
