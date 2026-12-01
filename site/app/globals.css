@@ -1199,3 +1199,11 @@ html[data-hide="1"] .amt { filter: blur(9px); user-select: none; }
 @media (max-width: 1039px) {
   .md.sel > .grid { order: -1; }
 }
+
+/* Valuation: every figure prints the us-gaap tag that fixes it, and a tag is a
+   single unbroken word — LongTermDebtAndCapitalLeaseObligationsIncluding-
+   CurrentMaturities is 62 characters, which pushed JPMorgan's page 51px past
+   the right edge of a 390px phone. Breaking mid-word is the right trade here:
+   the alternative is a horizontal scrollbar across the whole page to keep one
+   citation on one line. */
+.cite { overflow-wrap: anywhere; }

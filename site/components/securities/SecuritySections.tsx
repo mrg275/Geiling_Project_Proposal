@@ -6,6 +6,17 @@ import type { Security } from "@/lib/types";
 
 export type SectionId = "valuation" | "comps" | "targets" | "filings" | "debates";
 
+/** The sections this component renders: the ones still drawn from the sample
+ *  book. Valuation and Filings come from EDGAR and are rendered by their own
+ *  components, and the type is what stops this file being handed one of them
+ *  and silently falling through to Debates. */
+export type SampleSectionId = Exclude<SectionId, "valuation" | "filings">;
+
+/** Drawn from a source rather than from `lib/data.ts`, so no dagger and no
+ *  dependence on the sample book having the ticker. One set, read by the tab
+ *  strip and by the page, so the two cannot disagree about what is real. */
+export const REAL_SECTIONS = new Set<SectionId>(["valuation", "filings"]);
+
 const ALL_SECTIONS: { id: SectionId; label: string }[] = [
   { id: "valuation", label: "Valuation" },
   { id: "comps", label: "Comps" },
@@ -14,61 +25,17 @@ const ALL_SECTIONS: { id: SectionId; label: string }[] = [
   { id: "debates", label: "Debates" },
 ];
 
-export const SECTIONS = ALL_SECTIONS.filter((s) => SHOW_SAMPLE_SECTIONS || s.id === "filings");
-
-const edgar = (ticker: string, kind: string) =>
-  `https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${ticker}&type=${
-    kind === "Call" ? "8-K" : kind
-  }`;
+export const SECTIONS = ALL_SECTIONS.filter(
+  (s) => SHOW_SAMPLE_SECTIONS || REAL_SECTIONS.has(s.id),
+);
 
 export default function SecuritySections({
   security,
   section,
 }: {
   security: Security;
-  section: SectionId;
+  section: SampleSectionId;
 }) {
-  if (section === "valuation") {
-    return (
-      <>
-        <div className="kv">
-          {security.stats.map((stat) => (
-            <div key={stat.label}>
-              <div className="k">{stat.label}</div>
-              <div className="v">{stat.value}</div>
-              {stat.note && <div className="nt">{stat.note}</div>}
-            </div>
-          ))}
-        </div>
-        <div className="pad-b" style={{ borderTop: "1px solid var(--line)" }}>
-          <p className="lbl" style={{ marginBottom: 10 }}>
-            Industry ratios
-          </p>
-          {security.industryRatios.map((ratio, i) => (
-            <div
-              key={ratio.label}
-              style={{
-                display: "grid",
-                gridTemplateColumns: "minmax(0, 1fr) auto",
-                gap: "3px 16px",
-                padding: "12px 0",
-                borderTop: i ? "1px solid var(--line)" : undefined,
-              }}
-            >
-              <div style={{ fontWeight: 500 }}>{ratio.label}</div>
-              <div className="m" style={{ textAlign: "right" }}>
-                {ratio.value}
-              </div>
-              <p className="fine" style={{ gridColumn: "1 / -1", margin: 0 }}>
-                {ratio.why}
-              </p>
-            </div>
-          ))}
-        </div>
-      </>
-    );
-  }
-
   if (section === "comps") {
     return (
       <>
@@ -146,40 +113,6 @@ export default function SecuritySections({
             >
               Research note →
             </a>
-          </article>
-        ))}
-      </>
-    );
-  }
-
-  if (section === "filings") {
-    return (
-      <>
-        {security.filings.map((f) => (
-          <article className="art" key={f.label}>
-            <div className="src">
-              <span>{f.kind}</span>
-              <span>{f.when}</span>
-            </div>
-            <h3>{f.label}</h3>
-            <div className="btns" style={{ margin: "10px 0 0" }}>
-              <details className="tk-take">
-                <summary>Biggest takeaways</summary>
-                <ul className="take">
-                  {f.takeaways.map((t) => (
-                    <li key={t}>{t}</li>
-                  ))}
-                </ul>
-              </details>
-              <a
-                className="btn sec"
-                href={edgar(security.ticker, f.kind)}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Open on EDGAR
-              </a>
-            </div>
           </article>
         ))}
       </>

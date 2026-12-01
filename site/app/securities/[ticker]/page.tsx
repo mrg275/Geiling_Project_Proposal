@@ -1,12 +1,15 @@
 import TabStrip from "@/components/TabStrip";
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import BusinessModel from "@/components/securities/BusinessModel";
 import TradingRange from "@/components/securities/TradingRange";
 import FilingsSection, { NoFilings } from "@/components/securities/FilingsSection";
 import PriceChart from "@/components/securities/PriceChart";
 import SecuritySearch from "@/components/securities/SecuritySearch";
+import ValuationSection, { ValuationSkeleton } from "@/components/securities/ValuationSection";
 import SecuritySections, {
+  REAL_SECTIONS,
   SECTIONS,
   type SectionId,
 } from "@/components/securities/SecuritySections";
@@ -177,7 +180,14 @@ export default async function SecurityPage({
         ? "no share count to compute it"
         : fundLike
           ? "funds report holdings, not shares"
-          : "no share count in EDGAR";
+          : // Which half is missing, because they are different problems with
+            // different fixes. Apple has 14.53bn shares in its FY2026 10-K and
+            // no price here until a market-data key works, and this field
+            // still read "no share count in EDGAR" — sending the reader to
+            // look for something that was never missing.
+            shares
+            ? "no price to multiply the share count by"
+            : "no share count in EDGAR";
 
   const priceNote = quote
     ? `${pct(quote.dayPct)} · ${
@@ -296,9 +306,10 @@ export default async function SecurityPage({
         </section>
 
         <section className="pane">
-          {/* Filings is the only section drawn from a source. The other four
-              take the dagger, and the legend below says what it means — so a
-              reader learns the convention once and reads it everywhere. */}
+          {/* Valuation and Filings are drawn from a source — EDGAR, for any of
+              the 10,400 registrants. The other three take the dagger, and the
+              legend in the footer says what it means, so a reader learns the
+              convention once and reads it everywhere. */}
           {SECTIONS.length === 1 ? (
             <header>
               <h2>{SECTIONS[0].label}</h2>
@@ -313,7 +324,7 @@ export default async function SecurityPage({
                   scroll={false}
                 >
                   {s.label}
-                  {s.id !== "filings" && (
+                  {!REAL_SECTIONS.has(s.id) && (
                     <>
                       <span className="dag" aria-hidden="true">
                         {" †"}
@@ -350,6 +361,26 @@ export default async function SecurityPage({
             ) : profile ? (
               <FilingsSection profile={profile} fund={fundLike} />
             ) : null
+          ) : active === "valuation" ? (
+            /* Its own Suspense boundary: EDGAR's company-facts document runs
+               from 120KB to 560KB over the wire, and the rest of this page is
+               already rendered by the time the first uncached read of a large
+               filer comes back. Streaming it means the price, the chart and the
+               tab strip paint immediately instead of waiting behind it. */
+            <Suspense fallback={<ValuationSkeleton />}>
+              <ValuationSection
+                /* A fund's CIK belongs to the trust that files for it —
+                   Vanguard Index Funds, for VOO — whose statements are not the
+                   fund's. Nothing to query, so nothing is queried. */
+                cik={registrant && !fund ? registrant.cik : null}
+                symbol={symbol}
+                price={quote?.price ?? null}
+                priceSample={quote?.provenance.source === "sample"}
+                shares={shares?.shares ?? null}
+                capNote={capNote}
+                fundLike={fundLike}
+              />
+            </Suspense>
           ) : sample ? (
             <SecuritySections security={sample} section={active} />
           ) : (
