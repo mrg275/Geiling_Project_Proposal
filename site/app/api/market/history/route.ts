@@ -31,7 +31,8 @@ export async function GET(request: Request) {
       headers: { "Cache-Control": "public, max-age=60, stale-while-revalidate=300" },
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "The price source failed.";
-    return Response.json({ error: message }, { status: 502 });
+    // Same rule as the quotes route: the upstream text is for the log only.
+    console.error(`history: ${symbol}:`, error instanceof Error ? error.message : error);
+    return Response.json({ error: "The price source is unavailable. Try again shortly." }, { status: 502 });
   }
 }
