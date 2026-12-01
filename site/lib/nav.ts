@@ -49,9 +49,8 @@ export const NAV: NavItem[] = [
     href: "/emerging",
     label: "Emerging tech",
     key: "5",
+    ready: true,
     icon: "M8 1.5a4.5 4.5 0 0 1 2.6 8.2v1.8H5.4V9.7A4.5 4.5 0 0 1 8 1.5zM5.4 12.5h5.2v1H5.4v-1zm.8 2h3.6L8.8 15.5H7.2L6.2 14.5z",
-    soon:
-      "Milestones that would change a thesis before they show up in a price. Needs its sources chosen and a cadence for reading them.",
   },
 ];
 
