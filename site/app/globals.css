@@ -1292,3 +1292,48 @@ html[data-hide="1"] .amt { filter: blur(9px); user-select: none; }
 .debsettle .lbl { margin-right: 7px; }
 
 .debsrc { margin: 8px 0 0; overflow-wrap: anywhere; }
+/* --- targets --------------------------------------------------------------
+   The multiple ladder. A real <table>, because it is one: three columns, a
+   header row, and a row header per row. The global table rule sets
+   min-width:520px for the wide comparison tables elsewhere, which would put a
+   horizontal scrollbar under six short rows on a phone — so this one opts out
+   and drops the cell padding that assumed 520px of room to spend. */
+.tgt { min-width: 0; margin-top: 4px; }
+.tgt th,
+.tgt td { padding: 9px 0 9px 10px; }
+.tgt th:first-child,
+.tgt td:first-child { padding-left: 0; }
+.tgt th:last-child,
+.tgt td:last-child { padding-right: 0; }
+/* The row header is the multiple, which reads as a figure and not as a label:
+   the global th styling would grey it out beside the price it implies. */
+.tgt tbody th {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink);
+  border-top: 1px solid var(--line);
+}
+/* A hypothesis is not a price move. The delta column takes the muted ink and
+   no hue: --up-ink and --down-ink mean "this traded" everywhere else on the
+   page, and borrowing them here would dress arithmetic as a gain. */
+.tgt td.tgt-d { color: var(--muted); }
+/* Today's row. A surface, not a colour — the reader needs to find it, not to
+   read it as good news. */
+.tgt tbody tr.tgt-now th,
+.tgt tbody tr.tgt-now td { background: var(--surf2); font-weight: 500; }
+.tgt tbody tr.tgt-now td.tgt-d { color: var(--ink2); }
+.tgt tbody tr.tgt-now th:first-child { border-radius: 5px 0 0 5px; padding-left: 7px; }
+.tgt tbody tr.tgt-now td:last-child { border-radius: 0 5px 5px 0; padding-right: 7px; }
+.tgt-tag {
+  font-family: var(--sans);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-left: 7px;
+  vertical-align: 1px;
+}
+/* The disclaimer that opens the tab. Full ink at body size: it is the most
+   important sentence in the panel and .fine is sized for citations. */
+.tgt-lead p { font-size: 13px; color: var(--ink2); }
+.tgt-lead b { color: var(--ink); font-weight: 600; }
